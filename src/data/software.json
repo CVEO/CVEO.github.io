@@ -1,5 +1,125 @@
 [
   {
+    "name": "数字地球 · Digital Earth",
+    "tagline": "运行于 DeepSeek Harness 的三维场景插件——对话在左、三维场景在右，Agent 可直接读写当前场景",
+    "status": "已发布",
+    "distribution": "open-source",
+    "meta": [
+      "MIT 开源",
+      "可自由商用"
+    ],
+    "intro": [
+      "实景三维数据动辄数百 MB，而真正要回答的问题往往很小：这栋楼多高？两点相距多远？下午四点这片院子有没有日照？数字地球把三维场景接进了 DSH（DeepSeek Harness）的对话框。加载本地或在线的 3D Tiles / 3DGS 数据后，既可以用面板浏览、量测、做空间分析，也可以直接对 Agent 说一句话。",
+      "例如「加载克莱蒙费朗的 3D Tiles，量一下大教堂到雅德广场的距离，再截图」，Agent 会依次完成加载、飞行定位、量测与截图。模型负责编排，面板负责计算：距离、面积、剖面高程等数值由面板算出并写明高程来源，过程与结果都可以回看复核。三维引擎随插件分发，无需另搭 GIS 服务端，本地图层无需上传。"
+    ],
+    "highlights": [
+      "场景浏览：本地或在线加载 3D Tiles / 3DGS，与对话同屏",
+      "量测与指认：距离、面积、高差，单击对象即得坐标与高程",
+      "空间分析：三维剖面、淹没、日照、剖切、天际线、填挖方",
+      "Agent 集成：内置七个 Agent 工具，对话可直接读写场景、添加标注、截图并导出报告",
+      "成果交付：干净截图、HTML / Markdown 场景报告与证据包，截图附带相机位置、时间与可见图层",
+      "数据接入：本地目录、在线地址、GeoJSON / Shapefile 拖入即用；本地路径一次授权，图层无需上传",
+      "视觉特效：高程渐变、白模、晕渲、扫描、水面波纹等白名单预设，支持原图对比",
+      "AI 提取：正射影像二维实例分割，内置建筑、水体、植被、道路等类别，结果导出为 WGS84 GeoJSON"
+    ],
+    "tags": [
+      "DSH 插件",
+      "3D Tiles / 3DGS",
+      "Agent 工具",
+      "开源"
+    ],
+    "agentTools": {
+      "note": "七个工具由宿主注册，名称与参数是稳定契约；面板按钮与对话指令共用同一套操作。",
+      "items": [
+        {
+          "name": "earth_scene",
+          "desc": "读写相机、图层、底图、地形与可见性：加载、飞行、指认、数据体检与报告"
+        },
+        {
+          "name": "earth_capture",
+          "desc": "截图并返回相机经纬度、高度、朝向、时间与可见图层，图片旁写同名 JSON"
+        },
+        {
+          "name": "earth_draw",
+          "desc": "用 GeoJSON 绘制点、线、面与文字标签，可清空此前绘制的叠加"
+        },
+        {
+          "name": "earth_measure",
+          "desc": "测大地线距离、多边形面积与高差，返回数值与标注"
+        },
+        {
+          "name": "earth_analyze",
+          "desc": "空间分析：三维剖面、淹没、日照、剖切、天际线；高程来源可选三维表面或地形"
+        },
+        {
+          "name": "earth_shader",
+          "desc": "应用、重置或列出白名单视觉特效预设，支持多个预设叠加"
+        },
+        {
+          "name": "earth_extract",
+          "desc": "正射 AI 实例分割：按范围与类别输出二维 WGS84 GeoJSON 并在地球上渲染"
+        }
+      ]
+    },
+    "partners": [
+      "武汉大学CVEO课题组"
+    ],
+    "usageNote": "MIT 许可开源，免费使用、可自由商用。在 DSH 插件市场搜索 @cveo/dsh-digital-earth 安装，或通过终端命令安装；安装完成后重启 DSH 即可使用。",
+    "install": {
+      "label": "终端安装（DSH 桌面端）",
+      "command": "dsh plugin --profile desktop add @cveo/dsh-digital-earth"
+    },
+    "links": [
+      {
+        "label": "GitHub 仓库",
+        "href": "https://github.com/CVEO/dsh-digital-earth"
+      },
+      {
+        "label": "npm 包",
+        "href": "https://www.npmjs.com/package/@cveo/dsh-digital-earth"
+      }
+    ],
+    "relatedPapers": [
+      "our/facts",
+      "our/roofmapnet-utilizing-geometric-primitives-for-depicting-planar-building-roof-structure-from-high-res"
+    ],
+    "paperLabel": "相关论文",
+    "showcaseNote": "截图示例数据为 CRAIG 公开发布的法国克莱蒙费朗（Clermont-Ferrand）3D Tiles。",
+    "images": {
+      "hero": {
+        "src": "/assets/software/digital-earth-ui.jpg",
+        "alt": "数字地球面板：法国克莱蒙费朗老城与大教堂三维实景场景（CRAIG 公开 3D Tiles）"
+      },
+      "showcase": [
+        {
+          "src": "/assets/software/digital-earth-profile.jpg",
+          "aspect": "16/10",
+          "caption": "三维剖面 · 高程来源与挖填方统计",
+          "alt": "三维剖面：从大教堂到老城绘制剖面线，面板给出剖面曲线、高程来源、起伏与挖填方"
+        },
+        {
+          "src": "/assets/software/digital-earth-shader.jpg",
+          "aspect": "16/10",
+          "caption": "视觉特效 · 按建筑高度高程渐变",
+          "alt": "视觉特效工作台：城市模型按高程渐变着色，面板可调节高程范围并匹配当前模型高程"
+        },
+        {
+          "src": "/assets/software/digital-earth-tools.jpg",
+          "aspect": "16/10",
+          "caption": "工具面板 · 选择、AI 辅助描边与日照时间轴",
+          "alt": "工具面板：点选与套索等选择工具、AI 辅助描边、剖面线与日照时间轴"
+        },
+        {
+          "src": "/assets/software/digital-earth-flood.jpg",
+          "aspect": "16/10",
+          "caption": "淹没分析 · 水位 402 m",
+          "alt": "淹没分析：设定水位 402 米后低洼街区被水体淹没，结果叠加在三维城市场景中"
+        }
+      ]
+    },
+    "slug": "digital-earth"
+  },
+  {
     "name": "3DMender 倾斜摄影模型修复与编辑工具",
     "tagline": "面向实景三维成果质量的免费桌面工具：把模型中的局部问题，放进一套可查看、可确认、可继续编辑的处理流程",
     "status": "已发布",

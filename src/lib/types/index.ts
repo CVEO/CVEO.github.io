@@ -110,3 +110,47 @@ export interface AboutData {
   stats: TeamStats[];
   collaborationCards: CollaborationCard[];
 }
+
+export interface SoftwareImage {
+  src: string;
+  alt: string;
+  caption?: string;
+  /** 效果展示画幅：2.2/1（默认，对比长图）或 16/10（界面截图，不裁切） */
+  aspect?: '2.2/1' | '16/10';
+}
+
+export interface SoftwareTool {
+  slug: string;
+  name: string;
+  tagline: string;
+  status: string;
+  distribution: string;
+  highlights: string[];
+  tags: string[];
+  partners: string[];
+  relatedPapers?: string[];
+  /** 关联论文区块的标题，默认「源自论文」 */
+  paperLabel?: string;
+  award?: string;
+  articleUrl?: string;
+  usageNote?: string;
+  /** 详情页导语，按段分列 */
+  intro?: string[];
+  /** 详情页 Hero 中状态徽标旁的附加徽标（如「MIT 开源」） */
+  meta?: string[];
+  /** 「获取方式」卡片里的外链按钮（如 GitHub 仓库、npm 包） */
+  links?: { label: string; href: string }[];
+  /** 「获取方式」卡片里的终端安装命令 */
+  install?: { label: string; command: string };
+  /** Agent 工具表 */
+  agentTools?: {
+    note?: string;
+    items: { name: string; desc: string }[];
+  };
+  /** 效果展示下方的说明（如示例数据来源） */
+  showcaseNote?: string;
+  images?: {
+    hero?: SoftwareImage;
+    showcase?: SoftwareImage[];
+  };
+}

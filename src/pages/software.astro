@@ -3,31 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import { Image } from 'astro:assets'
 import { resolveImage } from '../lib/images'
 import softwareData from '../data/software.json'
-
-interface SoftwareImage {
-  src: string;
-  alt: string;
-  caption?: string;
-}
-
-interface SoftwareTool {
-  slug: string;
-  name: string;
-  tagline: string;
-  status: string;
-  distribution: string;
-  highlights: string[];
-  tags: string[];
-  partners: string[];
-  relatedPapers?: string[];
-  award?: string;
-  articleUrl?: string;
-  usageNote?: string;
-  images?: {
-    hero?: SoftwareImage;
-    showcase?: SoftwareImage[];
-  };
-}
+import type { SoftwareTool } from '../lib/types'
 
 const tools = (softwareData as SoftwareTool[]).filter(t => t.status === '已发布')
 
@@ -37,13 +13,13 @@ const statusBadge = (status: string) => {
   return 'bg-amber-50 text-amber-800 border-amber-200'
 }
 ---
-<BaseLayout title="软件工具" description="武汉大学CVEO课题组自研软件工具：倾斜摄影三维模型修复、无人机视频三维重建、立体卫星三维地表生成等，学术成果的工程化落地。">
+<BaseLayout title="软件工具" description="武汉大学CVEO课题组自研软件工具：数字地球三维场景插件、倾斜摄影三维模型修复、无人机视频三维重建、立体卫星三维地表生成等，学术成果的工程化落地。">
   <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
     <div class="text-center mb-12">
       <h1 class="text-3xl font-bold text-slate-900 mb-4">软件工具</h1>
       <p class="text-sm tracking-widest text-slate-500 uppercase mb-4">Software &amp; Tools</p>
       <p class="text-lg text-slate-600 max-w-3xl mx-auto">
-        课题组自研的行业软件工具——把学术论文中的算法，做成工程中用得上的产品
+        课题组自研的软件工具——把论文中的算法和研究中打磨出的工具，做成工程中用得上的产品
       </p>
     </div>
 

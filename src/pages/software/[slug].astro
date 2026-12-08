@@ -4,31 +4,7 @@ import { getCollection } from 'astro:content'
 import { Image } from 'astro:assets'
 import { resolveImage } from '../../lib/images'
 import softwareData from '../../data/software.json'
-
-interface SoftwareImage {
-  src: string;
-  alt: string;
-  caption?: string;
-}
-
-interface SoftwareTool {
-  slug: string;
-  name: string;
-  tagline: string;
-  status: string;
-  distribution: string;
-  highlights: string[];
-  tags: string[];
-  partners: string[];
-  relatedPapers?: string[];
-  award?: string;
-  articleUrl?: string;
-  usageNote?: string;
-  images?: {
-    hero?: SoftwareImage;
-    showcase?: SoftwareImage[];
-  };
-}
+import type { SoftwareImage, SoftwareTool } from '../../lib/types'
 
 const tools = softwareData as SoftwareTool[]
 
@@ -52,13 +28,27 @@ const relatedPapers = (tool.relatedPapers ?? [])
   .map(slug => paperMap.get(slug))
   .filter(Boolean)
 
+// 「获取方式」按钮：links 在前、发布推文在后，第一个实心、其余描边
+const accessButtons = [
+  ...(tool.links ?? []),
+  ...(tool.articleUrl ? [{ label: '查看发布推文', href: tool.articleUrl }] : [])
+]
+
 const heroImg = resolveImage(tool.images?.hero?.src)
+// hero 档位：640 / 1080 / 原尺寸（原尺寸不足 1080 时自动去重）
+const heroWidths = [...new Set([640, 1080, heroImg?.width ?? 0])].filter(w => w > 0 && w <= (heroImg?.width ?? 0))
 const showcase = (tool.images?.showcase ?? [])
   .map(item => ({ ...item, resolved: resolveImage(item.src) }))
   .filter(item => item.resolved)
 
-// 深色 hero 上的徽标：白框半透明
+// 展示图画幅只允许固定几种，保证 Tailwind 能静态收集到类名
+const showcaseAspect = (aspect?: SoftwareImage['aspect']) =>
+  aspect === '16/10' ? 'aspect-[16/10]' : 'aspect-[2.2/1]'
+
+// 深色 hero 上的徽标：白框半透明。只有状态一枚时沿用单枚写法，已有工具的渲染保持逐像素不变
 const heroBadge = 'bg-white/10 text-white border-white/25'
+const heroBadgeClass = `inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${heroBadge}`
+const heroBadges = [tool.status, ...(tool.meta ?? [])]
 ---
 <BaseLayout
   title={tool.name}
@@ -80,9 +70,17 @@ const heroBadge = 'bg-white/10 text-white border-white/25'
 
       <div class="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
         <div class="lg:col-span-4 text-center lg:text-left">
-          <span class={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${heroBadge}}`}>
-            {tool.status}
-          </span>
+          {heroBadges.length > 1 ? (
+            <div class="flex flex-wrap justify-center lg:justify-start gap-2">
+              {heroBadges.map(item => (
+                <span class={heroBadgeClass}>{item}</span>
+              ))}
+            </div>
+          ) : (
+            <span class={heroBadgeClass}>
+              {tool.status}
+            </span>
+          )}
           <h1 class="text-2xl md:text-3xl font-bold text-white mt-4 mb-3 leading-snug">{tool.name}</h1>
           <p class="text-violet-200/90 leading-relaxed">{tool.tagline}</p>
         </div>
@@ -94,7 +92,7 @@ const heroBadge = 'bg-white/10 text-white border-white/25'
                 src={heroImg}
                 alt={tool.images.hero.alt}
                 class="w-full h-auto"
-                widths={[640, 1080, 1461]}
+                widths={heroWidths}
                 quality={92}
                 sizes="(min-width: 1024px) 62vw, 100vw"
                 loading="eager"
@@ -108,6 +106,17 @@ const heroBadge = 'bg-white/10 text-white border-white/25'
       </div>
     </div>
   </section>
+
+  {/* 导语：需要交代背景的工具才填 intro */}
+  {tool.intro && tool.intro.length > 0 && (
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 md:pt-12">
+      <div class="max-w-3xl space-y-3">
+        {tool.intro.map(paragraph => (
+          <p class="text-base text-slate-700 leading-relaxed">{paragraph}</p>
+        ))}
+      </div>
+    </section>
+  )}
 
   <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-12">
     <div class="flex flex-col lg:flex-row gap-8">
@@ -133,7 +142,7 @@ const heroBadge = 'bg-white/10 text-white border-white/25'
 
         {relatedPapers.length > 0 && (
           <div class="space-y-2">
-            <p class="text-xs font-medium text-slate-500">源自论文</p>
+            <p class="text-xs font-medium text-slate-500">{tool.paperLabel ?? '源自论文'}</p>
             {relatedPapers.map(p => (
               <a
                 href={p!.data.link}
@@ -156,15 +165,39 @@ const heroBadge = 'bg-white/10 text-white border-white/25'
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
           <h3 class="text-sm font-semibold text-slate-900 mb-2">获取方式</h3>
           <p class="text-xs text-slate-600 leading-relaxed mb-3">{tool.usageNote}</p>
-          {tool.articleUrl && (
-            <a
-              href={tool.articleUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center justify-center w-full px-4 py-2.5 rounded-lg bg-brand-900 text-white hover:bg-brand-800 transition-colors text-sm font-medium"
-            >
-              查看发布推文
-            </a>
+          {tool.install && (
+            <div class="mb-3 rounded-lg border border-slate-200 bg-white">
+              <div class="flex items-center justify-between gap-2 pl-3 pr-1.5 pt-1">
+                <span class="text-xs text-slate-500">{tool.install.label}</span>
+                <button
+                  type="button"
+                  data-copy={tool.install.command}
+                  aria-live="polite"
+                  class="px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:text-brand-900 hover:bg-brand-50 transition-colors"
+                >
+                  复制
+                </button>
+              </div>
+              <code class="block px-3 pb-2.5 font-mono text-xs text-slate-800 leading-relaxed break-all select-all">{tool.install.command}</code>
+            </div>
+          )}
+          {accessButtons.length > 0 && (
+            <div class="space-y-2">
+              {accessButtons.map((link, index) => (
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class={`inline-flex items-center justify-center w-full px-4 py-2.5 rounded-lg transition-colors text-sm font-medium ${
+                    index === 0
+                      ? 'bg-brand-900 text-white hover:bg-brand-800'
+                      : 'bg-white border border-brand-200 text-brand-900 hover:bg-brand-50 hover:border-brand-400'
+                  }`}
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
           )}
         </div>
 
@@ -187,7 +220,37 @@ const heroBadge = 'bg-white/10 text-white border-white/25'
       </div>
     </div>
 
-    <!-- 修复效果展示 -->
+    <!-- Agent 工具：对话可调用的接口清单 -->
+    {tool.agentTools && tool.agentTools.items.length > 0 && (
+      <div class="mt-10 pt-8 border-t border-slate-100">
+        <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 mb-5">
+          <h2 class="text-xl font-semibold text-slate-900">Agent 工具</h2>
+          {tool.agentTools.note && (
+            <span class="text-xs text-slate-500">{tool.agentTools.note}</span>
+          )}
+        </div>
+        <div class="overflow-hidden rounded-xl border border-slate-200">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50">
+              <tr>
+                <th scope="col" class="text-left px-4 py-2.5 text-xs font-semibold text-slate-700">工具</th>
+                <th scope="col" class="text-left px-4 py-2.5 text-xs font-semibold text-slate-700">作用</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tool.agentTools.items.map(item => (
+                <tr class="border-t border-slate-200">
+                  <td class="px-4 py-2.5 align-top font-mono text-xs font-medium text-brand-900 whitespace-nowrap">{item.name}</td>
+                  <td class="px-4 py-2.5 align-top text-slate-700 leading-relaxed">{item.desc}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    )}
+
+    <!-- 效果展示 -->
     {showcase.length > 0 && (
       <div class="mt-10 pt-8 border-t border-slate-100">
         <div class="flex items-baseline justify-between mb-5">
@@ -199,7 +262,7 @@ const heroBadge = 'bg-white/10 text-white border-white/25'
             <figure class="group">
               <button
                 type="button"
-                class="shot-open block w-full aspect-[2.2/1] cursor-zoom-in rounded-lg overflow-hidden border border-slate-200 bg-slate-50"
+                class={`shot-open block w-full ${showcaseAspect(item.aspect)} cursor-zoom-in rounded-lg overflow-hidden border border-slate-200 bg-slate-50`}
                 data-full={item.resolved!.src}
                 data-alt={item.alt}
               >
@@ -220,6 +283,9 @@ const heroBadge = 'bg-white/10 text-white border-white/25'
             </figure>
           ))}
         </div>
+        {tool.showcaseNote && (
+          <p class="mt-4 text-xs text-slate-500">{tool.showcaseNote}</p>
+        )}
       </div>
     )}
 
@@ -309,4 +375,18 @@ const heroBadge = 'bg-white/10 text-white border-white/25'
       img.src = ''
     })
   }
+
+  // 安装命令复制：无剪贴板权限或非安全上下文时静默降级为手动选择（code 带 select-all）
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy ?? '')
+      } catch {
+        return
+      }
+      const label = btn.textContent
+      btn.textContent = '已复制'
+      setTimeout(() => { btn.textContent = label }, 1500)
+    })
+  })
 </script>
