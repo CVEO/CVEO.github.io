@@ -1,8 +1,22 @@
 ---
+import { highlights } from '../data/highlights'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import NewsCard from '../components/NewsCard.astro'
 import { loadNews, getNewsYears, groupNewsByYear } from '../lib/data/news'
 import type { NewsItem } from '../lib/types'
+
+// 人工选定的新闻与题录对应关系。同日可有多条新闻，按报道中的名称匹配。
+const related = new Map([
+  ['PS2PAT-MOT','2321630de00b2b52'],['MSSDF','mssdf'],['TripleS','782347f652a85f13'],
+  ['LMFNet','c6169ad8bb84b436'],['RoofMapNet','a507f921190378c7'],
+  ['EXP-CASA','87967989d4e7a138'],['BFA-YOLO','85e2e92ef1ffb4bb'],['CEUS','987ca9cfe62d5d23']
+])
+function topic(title:string) {
+  if (/软件|发布工具|数据集|开源/.test(title)) return 3
+  if (/喜报|获奖|荣获|大赛|会议|论坛|参会|年会|研讨会|技术交流/.test(title)) return 2
+  if (/研究|论文|框架|算法|模型|遥感|三维/.test(title)) return 1
+  return 4
+}
 
 // 加载新闻数据
 const newsItems = await loadNews()
@@ -21,6 +35,16 @@ function formatYear(year: number): string {
       <p class="mt-2 text-slate-600">了解课题组最新动态、研究成果和学术活动</p>
     </div>
     
+    <section class="mb-8 rounded-xl p-5 bg-brand-50">
+      <h2 class="font-bold text-lg text-brand-900">近期进展</h2>
+      {highlights.map(([date,kind,title,href])=><a class="block py-3 hover:underline" href={href}>
+        <span class="text-sm font-medium text-brand-800 mr-4">{date} · {kind}</span>{title} →
+      </a>)}
+    </section>
+    <h2 class="text-xl font-bold mb-5 text-brand-900">公众号文章归档</h2>
+    <div class="flex flex-wrap gap-2 mb-6" role="group" aria-label="按主题查看文章">
+      {['全部','学术成果','获奖与活动','软件与资源','团队动态'].map((t,i)=><button type="button" data-topic={i} aria-pressed={i===0?'true':'false'} class="px-3 py-3 text-sm rounded-lg bg-slate-100 aria-pressed:bg-brand-900 aria-pressed:text-white">{t}</button>)}
+    </div>
     <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
       {/* 左侧时间轴导航 */}
       <aside class="lg:col-span-1">
@@ -46,7 +70,7 @@ function formatYear(year: number): string {
         {years.map((year: number) => {
           const yearNews = newsByYear.get(year) || []
           return (
-            <div id={`year-${year}`} class="mb-10 scroll-mt-20">
+            <div data-news-year={year} id={`year-${year}`} class="mb-10 scroll-mt-20">
               {/* 年份标题 */}
               <div class="flex items-center mb-6">
                 <div class="w-3 h-3 rounded-full bg-brand-500 mr-3"></div>
@@ -54,13 +78,14 @@ function formatYear(year: number): string {
                   {formatYear(year)}
                 </h2>
                 <span class="ml-3 text-sm text-slate-500">
-                  ({yearNews.length}条)
+                  <span data-year-count>({yearNews.length}条)</span>
                 </span>
               </div>
               
               {/* 年份内的新闻列表 */}
               <div class="space-y-6">
                 {yearNews.map((news: NewsItem) => (
+                  <div data-story={topic(news.title)}>
                   <NewsCard 
                     news={news}
                     layout="horizontal"
@@ -68,6 +93,10 @@ function formatYear(year: number): string {
                     showDescription={true}
                     showDate={true}
                   />
+                  {Array.from(related).filter(([name])=>news.title.includes(name)).map(([name,key])=>(
+                    <a class="inline-block p-3 text-sm text-brand-900 underline" href={'/papers/'+key+'/'}>查看 {name} 相关论文 →</a>
+                  ))}
+                  </div>
                 ))}
               </div>
             </div>
@@ -76,4 +105,19 @@ function formatYear(year: number): string {
       </div>
     </div>
   </section>
+    <p id="no-news" hidden>该分类暂无文章。</p>
+  <script>
+    const topics = document.querySelectorAll<HTMLButtonElement>('[data-topic]')
+    topics.forEach(btn=>btn.addEventListener('click',()=>{
+      topics.forEach(t=>t.setAttribute('aria-pressed',String(t===btn)))
+      document.querySelectorAll<HTMLElement>('[data-story]').forEach(s=>s.hidden=btn.dataset.topic!=='0' && s.dataset.story!==btn.dataset.topic)
+      document.querySelectorAll<HTMLElement>('[data-news-year]').forEach(y=>{
+        const count = y.querySelectorAll('[data-story]:not([hidden])').length
+        y.hidden = count===0
+        y.querySelector('[data-year-count]')!.textContent = '('+count+'条)'
+        document.querySelector('a[href="#'+y.id+'"]')!.classList.toggle('hidden',!count)
+      })
+      document.getElementById('no-news')!.hidden=!!document.querySelector('[data-story]:not([hidden])')
+    }))
+  </script>
 </BaseLayout>

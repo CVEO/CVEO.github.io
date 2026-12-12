@@ -48,6 +48,11 @@ jobs:
       - name: Link check
         run: npm run check:links
 
+      - name: Browser interaction checks
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

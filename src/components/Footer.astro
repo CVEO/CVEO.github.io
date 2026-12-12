@@ -42,7 +42,6 @@ const friendLinks = [
               type="button"
               class="footer-btn w-full text-left flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 transition-colors"
               aria-expanded="false"
-              aria-label="查看邮箱使用说明"
             >
               <span class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 group-hover:bg-slate-200 transition-colors">
                 <Icon name="mail" class="w-8 h-8" />
@@ -68,7 +67,6 @@ const friendLinks = [
               type="button"
               class="footer-btn w-full text-left flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 transition-colors"
               aria-expanded="false"
-              aria-label="查看CVEO课题组微信公众号二维码"
             >
               <span class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 transition-colors">
                 <Icon name="chat" class="w-8 h-8" />
@@ -103,7 +101,6 @@ const friendLinks = [
               type="button"
               class="footer-btn w-full text-left flex items-center gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 transition-colors"
               aria-expanded="false"
-              aria-label="查看珞珈经纬微信公众号二维码"
             >
               <span class="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 transition-colors">
                 <Icon name="chat" class="w-8 h-8" />
@@ -176,12 +173,13 @@ const friendLinks = [
   </div>
 </footer>
 <style>
-  /* 弹层默认隐藏；桌面端 hover 显示，触屏/键盘通过点击或聚焦（footer-pop-open）显示 */
+  /* 弹层默认隐藏；桌面端 hover 显示，触屏/键盘通过按钮（footer-pop-open）显示 */
   .footer-pop {
     display: none;
   }
-  .footer-wrap:hover .footer-pop,
-  .footer-wrap:focus-within .footer-pop,
+  @media (hover: hover) and (pointer: fine) {
+    .footer-wrap:hover .footer-pop { display: block; }
+  }
   .footer-wrap.footer-pop-open .footer-pop {
     display: block;
   }

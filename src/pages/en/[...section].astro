@@ -1,0 +1,131 @@
+---
+import EmailContact from "../../components/EmailContact.astro"
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { catalog } from '../../lib/catalog'
+import { Image } from 'astro:assets'
+import city from '../../assets/home/seattle.webp'
+import group from '../../assets/avatars/team.jpg'
+import tools from '../../data/software.json'
+import {resolveImage} from '../../lib/images'
+export function getStaticPaths() {
+  return [
+    ['','Computer Vision for Earth Observation','/'],
+    ['research','Research','/research/'],
+    ['publications','Publications','/research/#papers'],
+    ['people','People','/team/'],
+    ['software','Software','/software/'],
+    ['join','Join the group','/join/'],
+    ['contact','Contact and collaboration','/collaboration/#contact']
+  ].map(([section,title,alternate]) => ({params:{section: section || undefined},props:{title,alternate}}))
+}
+const { title, alternate } = Astro.props
+const {section} = Astro.params
+const {records,members} = await catalog()
+const selected = records.filter(r => r.info)
+const intro = 'We study remote sensing foundation models and spatiotemporal agents to interpret imagery, reconstruct 3D scenes and monitor environmental change.'
+const themes = [
+  ['Multimodal remote sensing','How can a model recognize land cover with limited labels or missing observations? We study self-supervised learning, semantic segmentation and change detection across sensors.', '/en/papers/mssdf/', 'Explore MSSDF'],
+  ['3D reconstruction and digital twins','We use stereo imagery and point clouds to recover surface geometry, extract roof structures and repair urban models. We also study how agents use spatial analysis tools.', '/en/papers/trigeonet/', 'Explore TriGeoNet'],
+  ['Environmental monitoring','We combine satellite time series, field observations and process models to study vegetation productivity, forests and inland waters.', 'https://doi.org/10.1016/j.rse.2025.114790', 'Read the EXP-CASA paper']
+]
+---
+<BaseLayout title={title!} alternate={alternate!} description={section ? title + ' · CVEO research group at Wuhan University' : intro}>
+  {!section && <section class="relative isolate overflow-hidden bg-brand-900 text-white">
+    <Image src={city} alt="Aerial view of Seattle" widths={[1200,1600,2400]} sizes="(max-width: 1200px) 1200px, 100vw" loading="eager" class="absolute inset-0 w-full h-full object-cover -z-20" />
+    <div class="absolute inset-0 bg-gradient-to-r from-brand-900 via-brand-900/90 to-brand-900/70 lg:to-brand-900/40 -z-10"></div>
+    <div class="max-w-6xl mx-auto px-5 py-12 sm:py-20">
+      <p class="text-sm tracking-widest uppercase">CVEO · Wuhan University</p>
+      <h1 class="text-4xl sm:text-6xl font-bold max-w-2xl mt-4">{title}</h1>
+      <p class="mt-5 text-lg max-w-xl leading-8">{intro}</p>
+      <nav aria-label="Explore" class="grid grid-cols-2 text-center sm:flex gap-3 mt-6">
+        {['Publications','Software','Join','Contact'].map(label => <a class="rounded-lg bg-white text-brand-900 px-4 py-3 font-semibold" href={'/en/'+label.toLowerCase()+'/'}>{label}</a>)}
+      </nav>
+      <a class="block mt-8 text-xs underline" href="https://commons.wikimedia.org/wiki/File:Seattle_Downtown_Aerial,_May_2024.jpg">Seattle · Spicypepper999 · CC0</a>
+    </div>
+  </section>}
+  <article class="max-w-6xl mx-auto px-5 py-10 sm:py-14">
+    {section && <h1 class="text-4xl font-bold text-brand-900 mb-7">{title}</h1>}
+    {(!section || section==='research') && <>
+      {section && <p>{intro}</p>}
+      <div class="grid md:grid-cols-3 gap-7">
+        {themes.map(([topic,text,url,label],i) => <section class="border-t-2 border-brand-700 pt-4">
+          <h2>{topic}</h2>{section && <p>{text}</p>}<a href={url}>{label} →</a>
+          {section && <div class="mt-3 border-t pt-3">{[
+            [['STARS · missing inputs','/en/papers/stars/'],['HR-Pairs dataset','https://github.com/CVEO/MSSDF']],
+            [['FACTS · facade restoration','/en/papers/facts/'],['RoofStructNet · buildings','/en/papers/roofstructnet/'],['3D software','/en/software/']],
+            [['Yellow River Basin · vegetation change','https://doi.org/10.1016/j.ecolind.2022.108818']]
+          ][i]!.map(([name,href])=><div><a href={href}>{name} →</a></div>)}</div>}
+        </section>)}
+      </div>
+      {section && <a class="mt-7 mr-5" href="/research/#kg-graph">Explore the research graph (Chinese) →</a>}
+      <a class="mt-7" href="/en/people/">Meet the team →</a>
+    </>}
+    {section==='publications' && <>
+      <h2 class="mb-5">Selected publications</h2>
+      {selected.map(r => <section class="border-b pb-6 mb-6">
+        <h2><a href={'/en'+r.url}>{r.paper.data.title}</a></h2>
+        <p>{r.paper.data.journal} · {r.paper.data.date}</p>
+        <p>{r.info?.en[1]}</p>
+        <a href={'/en'+r.url}>Results and BibTeX →</a>
+      </section>)}
+      <details class="mb-6"><summary class="cursor-pointer font-medium text-brand-900 py-3">All {records.length} publications in the original language</summary>
+        <ul>{records.map(r=><li><a href={'/en'+r.url}>{r.paper.data.date.slice(0,4)} · {r.paper.data.title}</a></li>)}</ul>
+      </details>
+      <a href="/research/#papers">Search all {records.length} papers (Chinese interface) →</a>
+    </>}
+    {section==='people' && <>
+      <Image src={group} alt="CVEO research group" widths={[640,1080,1600]} sizes="100vw" class="mb-8 w-full"/>
+      <div class="grid sm:grid-cols-2 gap-6">
+        {[
+          ['pi','Prof. Xiaodong Zhang','Group lead · Remote sensing image interpretation, change detection and satellite video.'],
+          ['researcher-cgz','Guanzhou Chen','Associate research fellow · Multimodal perception, 3D reconstruction and spatiotemporal intelligence.']
+        ].map(([id,name,role]) => <section>
+          <h2>{name}</h2><p>{role}</p><a href={'/people/'+id+'/'}>Profile and publications (Chinese) →</a>
+        </section>)}
+      </div>
+      <p>Our group includes {members.filter(m=>['PhD','Master','Undergrad'].includes(m.data.group || '')).length} students across doctoral, master’s and undergraduate programs, alongside faculty, research assistants and advisors.</p>
+      <a href="/team/">Full directory and alumni (Chinese) →</a>
+    </>}
+    {section==='software' && <div class="grid md:grid-cols-2 gap-7">
+      {tools.filter(t => t.status === '已发布').map(t => {
+        const img = resolveImage(t.images.hero.src)
+        return <section>
+          {img && <Image src={img} alt={t.install ? 'Digital Earth scene viewer with CRAIG data' : '3DMender workspace'} width={800} class="w-full mb-5 rounded-lg" />}
+          <h2>{t.install ? 'Digital Earth' : '3DMender'}</h2>
+          {t.install ? <>
+            <p>View 3D Tiles and Gaussian splats, measure distances and inspect elevation profiles in DeepSeek Harness. The plugin is available under the MIT license. The preview uses CRAIG data from Clermont-Ferrand.</p>
+            <code class="block break-all p-4 bg-slate-100">{t.install.command}</code>
+            <a href={t.links?.[0]?.href}>Installation and source code ↗</a>
+          </> : <>
+            <p>Repair textures, remove floating geometry and edit buildings in photogrammetric models. Request free access through the CVEO课题组 WeChat account and complete the application form.</p>
+            <a href="/software/3dmender/#get">Access instructions and QR code (Chinese) →</a>
+          </>}
+        </section>
+      })}
+    </div>}
+    {section==='join' && <>
+      <h2>Undergraduate research</h2>
+      <p>Wuhan University students from all departments can explore research projects and academic competitions. Tell us about a problem you would like to investigate and the skills you want to develop.</p>
+      <h2>Graduate study</h2>
+      <p>We supervise master’s and doctoral research in computer vision and Earth observation. Joint master’s training is also available with Yangtze University and China Three Gorges University. Check the relevant university’s current admissions requirements.</p>
+      <p>For undergraduate research, describe relevant courses and a question you want to explore. For a master’s application, include your intended research area and any project links. Doctoral applicants can add a short research proposal. For joint training, name the intended partner university and program.</p>
+      <h2>How to introduce yourself</h2>
+      <p>Send your CV and transcript to <EmailContact en /> (replace # with @). Include your name, institution, year of study and research interests in the subject line.</p>
+      <a href="/en/research/">Explore our research →</a>
+    </>}
+    {section==='contact' && <>
+      <h2>CVEO · Wuhan University</h2>
+      <p>State Key Laboratory of Information Engineering in Surveying, Mapping and Remote Sensing, Wuhan University, Wuhan, China</p>
+      <h2>Research partnerships and software</h2>
+      <p>For joint research, software development or data validation, describe your application, input data types, expected results and timeline.</p>
+      <p>Contact Xiaodong Zhang at <EmailContact user="zxdlmars" en /> or Guanzhou Chen at <EmailContact en />. Replace # with @.</p>
+      <a href="https://github.com/CVEO">CVEO on GitHub ↗</a>
+    </>}
+  </article>
+</BaseLayout>
+<style>
+  article { overflow-wrap: anywhere; }
+  article h2 { @apply text-xl font-semibold text-brand-900; }
+  article p { @apply text-slate-700 leading-7 mt-3 mb-5 max-w-3xl; }
+  article a { @apply inline-block text-brand-800 underline underline-offset-4 py-2; }
+</style>

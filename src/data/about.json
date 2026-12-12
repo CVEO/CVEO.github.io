@@ -2,57 +2,6 @@
   "teamName": "武汉大学CVEO（Computer Vision for Earth Observation）团队",
   "leader": "张晓东教授",
   "affiliation": "测绘遥感信息工程全国重点实验室",
-  "introduction": "武汉大学CVEO（Computer Vision for Earth Observation）课题组由测绘遥感信息工程全国重点实验室<strong>张晓东教授</strong>领衔，致力于多模态遥感AI智能解译与全域遥感监测技术研发。\n\n团队构建了覆盖“星-地”多模态数据感知、智能处理、精准解译的全链路技术体系，在遥感影像智能分析、三维遥感重建、时序动态监测等核心技术上取得突破，相关成果广泛应用于自然资源监测、智慧城市建模、农林生态评估等领域。",
-  "researchFields": [
-    {
-      "title": "多模态遥感AI智能解译",
-      "description": "突破遥感影像智能分析、弱监督与自监督学习等核心技术。"
-    },
-    {
-      "title": "全域遥感监测技术",
-      "description": "构建覆盖“星-地”多模态数据感知的全链路技术体系。"
-    },
-    {
-      "title": "三维遥感重建与感知",
-      "description": "面向智慧城市空间建模等领域的高精度重建技术。"
-    }
-  ],
-  "stats": [
-    {
-      "label": "科研项目",
-      "value": "47",
-      "unit": "项"
-    },
-    {
-      "label": "团队成员",
-      "value": "47",
-      "unit": "人"
-    },
-    {
-      "label": "发表论文",
-      "value": "113",
-      "unit": "篇"
-    },
-    {
-      "label": "授权发明专利",
-      "value": "8",
-      "unit": "项"
-    }
-  ],
-  "collaborationCards": [
-    {
-      "title": "科研合作平台",
-      "description": "共建多个产学研合作研究中心，推动科技成果转化",
-      "icon": "research",
-      "link": "/collaboration#research-centers",
-      "count": "4"
-    },
-    {
-      "title": "合作单位",
-      "description": "与多家政府机构、科研院所、企事业单位建立长期合作关系",
-      "icon": "handshake",
-      "link": "/collaboration#partners",
-      "count": "28+"
-    }
-  ]
+  "introduction": "我们围绕遥感大模型与时空智能体开展研究，探索如何从多源影像中识别地物、重建三维场景，并持续监测地表变化。",
+  "theme": "遥感大模型与时空智能体"
 }

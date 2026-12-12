@@ -1,0 +1,19 @@
+---
+const { alternate } = Astro.props
+const pages = ['Research','Publications','People','Software','Join','Contact']
+---
+<header class="sticky top-0 bg-white z-50 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between min-h-16">
+    <a href="/en/" class="font-bold text-brand-900">CVEO · Wuhan University</a>
+    <nav class="hidden lg:flex gap-5 text-sm" aria-label="Main">
+      {pages.map(p => <a class="hover:underline py-3" href={'/en/'+p.toLowerCase()+'/'}>{p}</a>)}
+    </nav>
+    <a lang="zh" id="language" class="ml-auto lg:ml-0 px-2 py-3 text-brand-900 font-semibold" href={alternate}>中文</a>
+    <details class="lg:hidden">
+      <summary class="cursor-pointer py-3 px-1 text-sm text-brand-900">Menu</summary>
+      <nav aria-label="Mobile" class="absolute top-full inset-x-0 shadow-md bg-white p-4 grid grid-cols-2">
+        {pages.map(p => <a class="p-3 hover:underline" href={'/en/'+p.toLowerCase()+'/'}>{p}</a>)}
+      </nav>
+    </details>
+  </div>
+</header>

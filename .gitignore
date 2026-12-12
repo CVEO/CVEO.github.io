@@ -41,3 +41,5 @@ cveo-webpage/
 
 # QA 截图（视觉验收临时产物）
 .qa-shots/
+test-results/
+playwright-report/

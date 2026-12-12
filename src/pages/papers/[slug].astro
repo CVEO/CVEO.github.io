@@ -1,0 +1,10 @@
+---
+import PaperPage from '../../components/PaperPage.astro'
+import { catalog, type RecordEntry } from '../../lib/catalog'
+export async function getStaticPaths() {
+  const { records } = await catalog()
+  return records.map(entry => ({ params: { slug: entry.url.split('/')[2] }, props: { entry } }))
+}
+interface Props { entry: RecordEntry }
+---
+<PaperPage entry={Astro.props.entry} />

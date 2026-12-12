@@ -42,10 +42,11 @@ export interface Member {
 }
 
 export interface Project {
+  id?: string;
   title: string;
-  period: string;
+  period?: string;
   status: '在研' | '已结题';
-  source: string;
+  source?: string;
   level: '国家级' | '省部级' | '社会服务';
 }
 

@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { catalog, keyOf } from '../../lib/catalog'
+export async function getStaticPaths() {
+  const { work, records } = await catalog()
+  return work.map(project => ({params: {id: project.id}, props: {
+    project, papers: records.filter(r => r.related.includes(project))
+  }}))
+}
+const { project, papers } = Astro.props
+---
+<BaseLayout title={project.title} description={[project.title,project.source,project.status].join(' · ')} alternate="/en/research/">
+  <article class="max-w-4xl mx-auto px-5 py-12">
+    <a href={'/research-projects/#'+project.id}>← 科研项目</a>
+    <p class="mt-8 text-teal-800">{project.source} · {project.status}</p>
+    <h1 class="text-3xl mt-3 font-bold text-brand-900">{project.title}</h1>
+    <h2>关联成员</h2>
+    {project.members.map(m => <a href={'/people/'+keyOf(m.id)+'/'}>{m.data.name}</a>)}
+    <h2>受资助的代表作</h2>
+    {papers.map(r => <a class="border-b" href={r.url}>{r.paper.data.title}</a>)}
+  </article>
+</BaseLayout>
+<style>
+  a { @apply block text-brand-800 underline underline-offset-4 py-3; }
+  h2 { @apply text-xl font-bold mt-8 text-brand-900; }
+</style>

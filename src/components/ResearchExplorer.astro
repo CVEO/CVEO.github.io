@@ -1,0 +1,175 @@
+---
+import { Image } from 'astro:assets'
+import { resolveImage } from '../lib/images'
+import { directions } from '../data/directions.json'
+import { paperPath } from '../lib/paper-path.mjs'
+import about from '../data/about.json'
+import { explorer } from '../lib/explorer'
+import KnowledgeGraph from './KnowledgeGraph.astro'
+const {papers,branches} = await explorer()
+---
+<div id="explorer" data-papers={JSON.stringify(papers)}>
+  <noscript><h2>论文目录</h2>{papers.map(p=><a class="block py-2 underline" href={'/papers/'+p.key+'/'}>{p.title}</a>)}</noscript>
+  <div class="research-content" id="overview" role="tabpanel" aria-labelledby="tab-overview">
+  <section id="kg-graph">
+  {/* 旧链接统一定位到图谱标题，脚本选择相应分支，避免浏览器再次滚到分支中部。 */}
+  {branches.map((_,i)=><span class="branch-anchor block" aria-hidden="true" id={'kg-dir-'+i}></span>)}
+  <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+    <h2 id="kg-title" class="scroll-mt-[72px] text-brand-900 text-xl font-bold">研究成果图谱</h2>
+    <p class="text-sm text-slate-600">一作或通讯 {papers.filter(p=>p.group>=0).length} 篇 · <a class="underline text-brand-800" href="#collaborative">另看 {papers.filter(p=>p.group===-1).length} 篇合作论文</a></p>
+  </div>
+  <div class="modes" role="group" aria-label="图谱视图">
+    <button type="button" data-mode="tree" aria-pressed="true">方向树</button>
+    <button type="button" data-mode="map" aria-pressed="false">全景图</button>
+  </div>
+  <div class="work-layout" id="explore-layout">
+    <div id="tree">
+      <h3>{about.theme}</h3>
+      {branches.map((b,i)=><div class="branch">
+        <button type="button" data-branch={i}>
+          <span>{b.name}</span><span class="branch-question">{b.question}</span><small>{b.count} 篇论文</small>
+        </button>
+        <div class="leaves">
+          {b.picks.map(p=><a href={'/papers/'+p.key+'/'} data-work={p.key}>{p.name}</a>)}
+        </div>
+      </div>)}
+      {directions.map((d,i)=>{
+        const image = resolveImage('/assets/news/'+d.figure+'.jpg')
+        const paper = d.papers.find(p=>'illustrated' in p && p.illustrated)
+        return <div class="mt-4" data-figure={i} hidden={i!==0}>
+          <p class="text-sm leading-6 text-slate-700 mb-3">{d.description}</p>
+          {image && paper && <a class="block text-sm underline" href={paperPath(paper.slug)}>
+            <Image src={image} alt={d.caption} width={600} class="w-full object-contain max-h-40 mb-2" />{d.caption} →
+          </a>}
+        </div>
+      })}
+    </div>
+    <aside id="work-info" aria-live="polite" aria-label="成果详情">
+      <div class="flex justify-between items-center gap-2"><p id="work-source"></p><button type="button" id="back-work">↑ 返回</button></div>
+      <h3 id="work-name"></h3>
+      <p id="work-meta"></p>
+      <p id="work-summary"></p>
+      <p id="work-authors" class="my-3 text-sm leading-6"></p>
+      <div id="work-actions">
+        <a id="work-page">查看论文 →</a>
+        <button type="button" id="copy-work">复制链接</button>
+        <button type="button" id="copy-bib">复制 BibTeX</button>
+      </div>
+      <textarea id="work-share" rows="4" readonly hidden aria-label="手动复制"></textarea>
+      <dl id="work-relations"></dl>
+      <button type="button" id="more-work">查看方向全部论文 →</button>
+    </aside>
+  </div>
+  <div id="map-panel" hidden><KnowledgeGraph /></div>
+  </section>
+  </div>
+  <section id="papers" class="research-content hidden" role="tabpanel" aria-labelledby="tab-papers">
+    <div class="work-layout" id="directory">
+    <div id="work-index">
+      <div class="flex items-center justify-between mb-2"><h2 class="font-semibold text-xl">论文目录</h2><button type="button" id="clear-work" class="underline text-sm">清除筛选</button></div>
+      <input id="work-query" type="search" aria-label="检索论文" placeholder="题名、作者、方法、资源名或 DOI" />
+      <div class="grid grid-cols-2 gap-x-2">
+        <select id="work-source-filter" aria-label="论文来源">
+          <option value="all">全部来源</option><option value="our">一作或通讯</option><option value="collab">合作论文</option>
+        </select>
+        <select id="work-year" aria-label="发表时间">
+          <option value="all">全部年份</option><option value="2024">2024 年起</option><option value="2021">2021–2023</option><option value="2016">2016–2020</option><option value="2011">2011–2015</option><option value="0">2010 年及以前</option>
+        </select>
+        <select id="work-filter" class="col-span-2" aria-label="研究方向">
+          <option value="all">全部方向</option>
+          {branches.map((b,i)=><option value={i}>{b.name}</option>)}
+        </select>
+      </div>
+      <div class="pager"><span id="matches" role="status"></span>
+        <button type="button" id="prev-work">上一页</button><button type="button" id="next-work">下一页</button>
+      </div>
+      <div id="work-list"></div>
+
+    </div>
+    </div>
+  </section>
+</div>
+<script>
+  import '../lib/explorer-ui'
+</script>
+<style is:global>
+  /* 首次访问原生锚点时为固定页头和页签预留位置。 */
+  .research-content, #kg-graph, .branch-anchor { scroll-margin-top:172px }
+  @media(max-width:480px) {
+    .research-content, #kg-graph, .branch-anchor { scroll-margin-top:208px }
+    #research-tabs { display:grid; grid-template-columns:1fr 1fr; width:100% }
+    #research-tabs button { min-height:44px; padding:0 4px }
+  }
+  #explorer { --line:#dedbeb; --ink:#30205f; color:var(--ink); }
+  #explorer [hidden] { display:none !important }
+  #explorer :is(button,a,input,select):not(#map-panel *) { min-height:44px; }
+  #explorer .modes { display:flex; gap:4px; padding:4px; background:#f4f3fa; width:fit-content; border-radius:12px; margin-bottom:22px }
+  #explorer:has([data-mode=map][aria-pressed=true]) .modes { margin-bottom:10px }
+  #explorer .modes button { padding:0 18px; font-size:14px; border-radius:9px }
+  #explorer .modes [aria-pressed=true], #work-page { background:#342368; color:white }
+  .work-layout { display:grid; grid-template-columns: minmax(0,1.45fr) minmax(0,1fr); gap:32px; align-items:start }
+  #tree > h3 { background:#f2efff; border-left:4px solid #6042c2; padding:16px; font-weight:700; border-radius:0 10px 10px 0 }
+  #tree .branch { margin-left:18px; padding:14px 0 14px 20px; display:grid; grid-template-columns:1.3fr 1fr; gap:32px; align-items:center; position:relative }
+  #tree .branch:before { content:"";position:absolute; left:0; top:0; height:100%; border-left:1px solid #c3bcdb }
+  #tree .branch:not(:has(+ .branch)):before {height:50%}
+  #tree .branch:after { content:"";position:absolute;left:0; width:20px; top:50%;border-top:1px solid #c3bcdb }
+  #tree .branch button,#tree .leaves a { position:relative; display:flex; justify-content:center; flex-direction:column; border:1px solid var(--line); border-radius:10px; padding:10px 12px; text-align:left; font-size:14px; overflow-wrap:anywhere }
+  #tree .branch button { font-weight:600; padding:16px }
+  #tree .branch small { font-size:13px; color:#585572; font-weight:400; margin-top:4px }
+  #tree .leaves { display:grid; gap:10px; position:relative }
+  #tree .leaves:before { content:"";position:absolute;left:-16px;top:22%;bottom:22%;width:16px;border:1px solid #c3bcdb;border-right:0 }
+  #tree .branch button:after {content:"";position:absolute;left:100%;width:17px;top:50%;border-top:1px solid #c3bcdb}
+  #tree .branch :is(button,a):hover, #tree [aria-pressed=true], #tree [aria-current=true], #work-list a[aria-current=true] { border-color:#7654da; background:#f6f4ff; color:#4426a8 }
+  #tree .leaves a[aria-current=true] { font-weight:700;box-shadow:inset 3px 0 #7654da }
+  #work-info { background:#f6f5fc; border-radius:16px; padding:22px; overflow-wrap:anywhere; scroll-margin-top:80px }
+  #tree .branch-question { color:#484362; font-size:14px; font-weight:400; margin:6px 0 }
+  #back-work { display:none; font-size:14px; white-space:nowrap }
+  #work-source { color:#55479b; font-size:14px }
+  #work-name { font-size:21px; font-weight:700; line-height:1.35; margin:10px 0 5px }
+  #work-meta, #matches { color:#55536a; font-size:13px }
+  #work-summary { color:#353450; font-size:15px; line-height:1.75; margin:15px 0 }
+  #work-actions, #explorer .pager, #work-relations dd { display:flex; align-items:center; flex-wrap:wrap; gap:0 14px; font-size:14px }
+  #work-actions a { padding:12px 16px; border-radius:9px }
+  #work-relations { display:grid; grid-template-columns:56px minmax(0,1fr); margin-top:12px; column-gap:9px; row-gap:4px }
+  #work-relations dt { font-size:13px; margin-top:12px; color:#55536a }
+  #work-relations dd a { display:flex;align-items:center; color:#00675d; text-decoration:underline; text-underline-offset:4px; padding:6px 0 }
+  #more-work { border-top:1px solid var(--line); margin-top:12px; padding-top:10px; width:100%; text-align:left; font-size:14px }
+  #work-index :is(input,select),#work-share { display:block; width:100%; min-width:0; padding:10px; border:1px solid #b2abc9; border-radius:9px; margin-bottom:8px; background:white }
+  #matches { margin-right:auto }
+  #explorer .pager button:disabled { color:#777683 }
+  #work-list > a { display:block; padding:12px; border-left:3px solid transparent; border-bottom:1px solid var(--line); font-size:14px; overflow-wrap:anywhere }
+  #work-list a:hover { text-decoration:underline }
+  #work-list small { display:block; font-size:12px;color:#575574;margin-bottom:4px }
+  @media(min-width:901px) {
+    #work-info { position:sticky; top:84px }
+    #tree .branch { padding-top:18px; padding-bottom:18px }
+    #work-relations dd a { min-height:36px !important }
+  }
+  @media(max-width:900px) {
+    .work-layout { grid-template-columns:minmax(0,1fr);gap:16px }
+    #work-info {padding:12px}
+    #back-work { display:block }
+    #tree .branch-question {display:none}
+    #tree [data-figure] { display:none }
+    #tree [data-figure]:not([hidden]) { display:block; order:2 }
+
+    #tree {display:flex; flex-direction:column}
+    #work-info {order:1}
+    #work-list #work-info {margin:6px 0}
+    #work-list #work-info a {border:0; padding:6px 0; display:flex}
+    #work-list #work-info #work-page {padding:12px 16px}
+
+    #work-name {margin-top:2px}
+    #work-relations { column-gap:6px }
+    #work-relations dd { gap:0 10px }
+    #tree .branch {grid-template-columns:1fr; gap:8px; margin-left:10px;padding:6px 0 6px 14px}
+    #tree .branch:after {width:14px;top:28px}
+    #tree .branch:not(:has(+ .branch)):before {height:28px}
+    #tree .branch button { flex-direction:row;justify-content:space-between;align-items:center;gap:4px;padding:10px 7px }
+    #tree .branch small { margin:0; white-space:nowrap; font-size:12px }
+    #tree .leaves { grid-template-columns:1fr 1fr;gap:6px }
+    #tree .leaves:before,#tree .branch button:after,#tree .branch button[aria-pressed=false]+.leaves {display:none}
+    #explorer .modes button { padding:0 10px }
+    #tree .leaves a { padding:8px }
+  }
+</style>

@@ -37,7 +37,7 @@ const numberLabel = (patent: Patent) => {
 };
 
 const ownerLabel = (patent: Patent) =>
-  patent.type === '软件著作权' ? '著作权人' : '发明人（单位）';
+  patent.type === '软件著作权' ? '著作权人' : '相关单位';
 
 const currentYear = new Date().getFullYear();
 const recentSince = currentYear - (RECENT_YEARS - 1);

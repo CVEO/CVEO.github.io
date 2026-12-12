@@ -1,4 +1,11 @@
 ---
+import EmailContact from "../components/EmailContact.astro"
+import { Image } from 'astro:assets'
+import repair from '../assets/software/3dmender-water-u.png'
+import profile from '../assets/software/digital-earth-profile.jpg'
+import mssdf from '../assets/news/mssdf.jpg'
+import { catalog } from '../lib/catalog'
+const expCasa = (await catalog()).records.find(r => r.paper.data.link === 'https://doi.org/10.1016/j.rse.2025.114790')!
 import BaseLayout from '../layouts/BaseLayout.astro'
 import PartnerGrid from '../components/PartnerGrid.astro'
 import ResearchCenterList from '../components/ResearchCenterList.astro'
@@ -40,6 +47,45 @@ const solutionIcon = (icon: string) => {
         武汉大学CVEO课题组与多家政府机构、科研院所、企事业单位建立长期合作关系，共同推动产学研深度融合与科技成果转化。
       </p>
     </div>
+
+    <nav class="flex flex-wrap gap-2 mb-5" aria-label="合作栏目">
+      {['案例','行业方案','科研平台','合作单位','合作咨询'].map((name,i)=><a class="px-3 py-3 bg-brand-50 text-brand-900 text-sm rounded-lg" href={'#'+['cases','solutions','research-centers','partners','contact'][i]}>{name}</a>)}
+    </nav>
+    <section id="contact" class="scroll-mt-20 rounded-xl p-5 mb-10 bg-brand-50 text-brand-900">
+      <h2 class="text-xl font-semibold">合作咨询</h2>
+      <p class="my-2">欢迎洽谈联合研究、软件定制或数据验证。请简述应用场景、数据类型、预期成果和时间要求。</p>
+      <p class="text-sm">邮件主题建议「单位－应用场景－联系人」</p>
+      <p class="mt-2"><EmailContact />（请将 # 替换为 @）</p>
+    </section>
+
+    <section id="cases" class="scroll-mt-20 pb-10">
+      <h2 class="text-2xl font-semibold mb-6">研究与应用实例</h2>
+      <div class="grid lg:grid-cols-3 gap-6">
+        <article>
+          <Image src={mssdf} width={540} alt="MSSDF 多模态配对训练流程" class="w-full h-48 object-contain bg-slate-50 rounded-lg" />
+          <h3>多模态解译 · 配对影像预训练</h3>
+          <p>在标注有限的地区，如何同时利用影像的颜色与地表高度？MSSDF 用 HR-Pairs 的正射影像与数字表面模型学习共享特征，为下游解译提供预训练权重。</p>
+          <a href="/papers/mssdf/">方法、数据与权重 →</a>
+        </article>
+        <article>
+          <Image src={repair} width={680} alt="3DMender 水体模型破洞修复前后对比" class="w-full h-48 object-contain bg-slate-50 rounded-lg" />
+          <h3>实景三维 · 水面破洞修复</h3>
+          <p>对照修复前后的水面，检查破洞边缘和邻近纹理。遇到复杂岸线时，可分别查看局部形状与整体色彩是否连贯。</p>
+          <a href="/software/3dmender/">查看 3DMender 修复示例 →</a>
+        </article>
+        <article>
+          <Image src={profile} width={640} alt="数字地球剖面工具，场景数据来自 CRAIG" class="w-full h-48 object-contain bg-slate-50 rounded-lg" />
+          <h3>空间分析 · 三维剖面量测</h3>
+          <p>在数字地球的克莱蒙费朗公开场景中沿线采样，对照三维表面与地形高程，核查建筑对剖面的影响。示例数据来自 CRAIG。</p>
+          <a href="/software/digital-earth/">查看智能体量测工具 →</a>
+        </article>
+      </div>
+      <article class="mt-6 rounded-lg bg-teal-50 p-5">
+        <h3>生态监测 · 陆地植被生产力估算</h3>
+        <p>植被覆盖率反映地面被覆盖的比例。要研究植被在一定时期内积累了多少有机物，还需要估算净初级生产力。EXP-CASA 从光能利用效率出发，研究如何改进这一指标的估算。</p>
+        <a href={expCasa.url}>查看 EXP-CASA 论文 →</a>
+      </article>
+    </section>
 
     <!-- 行业解决方案 -->
     <section id="solutions" class="scroll-mt-20 pb-8">
@@ -87,6 +133,7 @@ const solutionIcon = (icon: string) => {
             </div>
 
             <div class="flex flex-wrap gap-x-4 gap-y-1 pt-3 border-t border-slate-100">
+              <a class="text-sm text-brand-900 font-medium" href="#contact">咨询此方案 →</a>
               {sol.links.map(l => (
                 <a href={l.href} class="text-sm text-brand-900 font-medium hover:text-brand-700">{l.label} →</a>
               ))}
@@ -128,8 +175,14 @@ const solutionIcon = (icon: string) => {
       </div>
 
       <PartnerGrid partners={partnersData} />
+      <a class="block py-5 text-brand-800 underline" href="#contact">联系课题组 →</a>
     </section>
 
 
   </section>
 </BaseLayout>
+<style>
+  #cases h3 { @apply mt-3 font-semibold text-lg text-brand-900; }
+  #cases p { @apply text-sm text-slate-700 leading-6 mt-2; }
+  #cases a { @apply inline-block text-sm font-medium text-brand-800 underline py-3; }
+</style>

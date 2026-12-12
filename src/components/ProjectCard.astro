@@ -1,5 +1,8 @@
 ---
+import { projectMembers } from '../lib/catalog'
 const { project } = Astro.props;
+const dates = project.period?.match(/\d{4}/g)?.map(Number) ?? []
+const years = dates.length === 2 && dates[1]>=dates[0] ? Array.from({length:dates[1]-dates[0]+1},(_,i)=>dates[0]+i) : dates
 
 function getLevelColor(level: string) {
   switch (level) {
@@ -25,11 +28,12 @@ function getStatusColor(status: string) {
   }
 }
 ---
-<div class="p-4 rounded-lg border border-slate-200 bg-white hover:shadow-md transition">
+<div id={project.id} data-level={project.level} data-project={[project.title,project.source,project.period].filter(Boolean).join(' ')} data-years={years.join(',')} class="scroll-mt-24 p-4 rounded-lg border border-slate-200 bg-white hover:shadow-md transition">
   <div class="flex justify-between items-start mb-4">
     <div class="flex-grow">
       <h3 class="text-lg font-semibold text-slate-900">{project.title}</h3>
-      <p class="mt-2 text-slate-700">周期：{project.period}</p>
+      {project.id && projectMembers[project.id] && <a class="inline-block py-2 underline text-brand-800" href={'/projects/' + project.id + '/'}>项目成员与论文 →</a>}
+      {project.period && <p class="mt-2 text-slate-700">周期：{project.period}</p>}
       {project.source && <p class="mt-1 text-slate-700">项目来源：{project.source}</p>}
     </div>
     <div class="flex flex-col gap-2 ml-4 flex-shrink-0">

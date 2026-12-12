@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets'
 import { resolveImage } from '../lib/images'
 
+const { alternate, overview } = Astro.props
 const logo = resolveImage('/assets/logos/logo.png')
 ---
 <header class="bg-white/75 backdrop-blur border-b border-slate-200 sticky top-0 z-50">
@@ -21,12 +22,12 @@ const logo = resolveImage('/assets/logos/logo.png')
               decoding="async"
             />
           )}
-          <span class="font-semibold text-brand-900 text-lg hidden md:inline">CVEO课题组</span>
+          <span class="font-semibold text-brand-900 text-lg hidden sm:inline">CVEO课题组</span>
         </a>
       </div>
 
       <!-- Desktop Navigation -->
-      <nav class="hidden md:flex items-center gap-6 text-sm" id="main-nav" aria-label="主导航">
+      <nav class="hidden lg:flex items-center gap-4 xl:gap-6 text-sm" id="main-nav" aria-label="主导航">
         <a href="/" class="text-slate-700 hover:text-brand-900 transition-colors">首页</a>
         <a href="/news" class="text-slate-700 hover:text-brand-900 transition-colors">新闻动态</a>
         <a href="/research" class="text-slate-700 hover:text-brand-900 transition-colors">科研成果</a>
@@ -37,12 +38,13 @@ const logo = resolveImage('/assets/logos/logo.png')
         <a href="/join" class="px-3 py-1.5 rounded-lg bg-brand-900 text-white hover:bg-brand-800 transition-colors font-medium">加入我们</a>
       </nav>
 
+      <a id="language" lang="en" class="ml-auto lg:ml-0 mr-2 lg:mr-0 py-3 px-2 font-semibold text-brand-900 text-sm" href={alternate}>{overview ? 'EN · Overview' : 'EN'}</a>
       <!-- Mobile Menu Button -->
       <button 
         type="button"
         id="mobile-menu-btn"
-        class="md:hidden p-2 rounded-lg text-slate-700 hover:text-brand-900 hover:bg-slate-100 transition-colors"
-        aria-label="打开菜单"
+        class="lg:hidden p-2.5 rounded-lg text-slate-700 hover:text-brand-900 hover:bg-slate-100 transition-colors"
+        aria-label="导航菜单" aria-controls="mobile-nav"
         aria-expanded="false"
       >
         <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -57,7 +59,7 @@ const logo = resolveImage('/assets/logos/logo.png')
     <!-- Mobile Navigation -->
     <nav 
       id="mobile-nav"
-      class="hidden md:hidden py-4 border-t border-slate-200"
+      class="hidden lg:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto py-4 border-t border-slate-200"
       aria-label="移动端导航"
     >
       <div class="flex flex-col space-y-2">
@@ -108,6 +110,13 @@ const logo = resolveImage('/assets/logos/logo.png')
     }
 
     menuBtnEl.addEventListener('click', toggleMenu);
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', closeMenu);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && isMenuOpen) {
+        closeMenu();
+        menuBtnEl.focus();
+      }
+    });
 
     // Close menu when clicking on mobile nav links
     const mobileLinks = mobileNavEl.querySelectorAll('a');

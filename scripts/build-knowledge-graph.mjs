@@ -17,6 +17,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(__dirname, '..')
 
 // ---------- 数据读取 ----------
+import { paperPath } from '../src/lib/paper-path.mjs'
 const papersDir = path.join(root, 'src/content/papers')
 
 function parseFrontmatter(raw) {
@@ -75,9 +76,23 @@ for (const d of directionsData.directions) {
   for (const p of d.papers) seedDir[p.slug] = d.name
 }
 
+// 站内按论文主要任务导航。建筑物、无人机是场景，影像超分辨率不等于三维重建。
+// 与精选论文分开维护，避免把导航归类误当作新增代表作。依据见 docs/两批优化验收.md。
+const interpretationPapers = [
+  'our/segment-change-model-scm-for-unsupervised-change-detection-in-vhr-remote-sensing-images-a-case-study',
+  'our/enlighten-gan-for-super-resolution-reconstruction-in-mid-resolution-remote-sensing-images',
+  'our/object-based-land-cover-supervised-classification-for-very-high-resolution-uav-images-using-stacked-',
+  'our/invitation-a-framework-for-enhancing-uav-image-semantic-segmentation-accuracy-through-depth-informat',
+  'our/the-design-and-development-of-object-oriented-uav-image-change-detection-system'
+]
+for (const id of interpretationPapers) {
+  if (!papers.some(p => p.id === id) || seedDir[id]) throw new Error('Review direction assignment: ' + id)
+  seedDir[id] = K_INTERP
+}
+
 // 关键词规则：三维/监测优先（更特异），解译兜底
 const RULES = [
-  { dir: K_3D, kw: ['stereo', 'matching', 'dsm', '3d', 'roof', 'building', 'lidar', 'point cloud', 'video', 'tracking', 'epipolar', 'facade', 'uav image', 'registration', ' keypoints', 'mosaic', 'reconstruction', 'calibration', 'geometric', '实景三维', '立体', '匹配', '三维', '激光雷达', '屋顶', '建筑', '视频', '跟踪', '点云', '选线', '线路设计', '单体化', '配准', '模型缺陷', '数字栅格', '几何'] },
+  { dir: K_3D, kw: ['stereo', 'matching', 'dsm', '3d', 'roof', 'building', 'lidar', 'point cloud', 'video', 'tracking', 'epipolar', 'facade', 'registration', ' keypoints', 'mosaic', 'reconstruction', 'calibration', 'geometric', '实景三维', '立体', '匹配', '三维', '激光雷达', '屋顶', '建筑', '视频', '跟踪', '点云', '选线', '线路设计', '单体化', '配准', '模型缺陷', '数字栅格', '几何'] },
   { dir: K_MON, kw: ['npp', 'vegetation', 'productivity', 'urban ', 'urban-', 'socio', 'social economic', 'gdp', 'monitoring', 'land use', 'farmland', 'yellow river', 'carbon', 'spatio-temporal fusion', 'mobility', 'flow', 'soil moisture', 'disease', 'pine wilt', '土地利用变化', '监测', '植被', '城市', '经济', '国情', '滑坡', '农业', '耕地', '生产力', '时空', '普查'] },
   { dir: K_INTERP, kw: ['classif', 'segmentation', 'detection', 'detecting changes', 'fusion', 'sar', 'denois', 'de-nois', 'speckle', 'edge', 'recogni', 'superpixel', 'shadow', 'network', 'deep', 'wavelet', 'transform', 'resampling', 'extraction', 'region of interest', 'level set', 'semivariogram', 'comparison', 'simulation', 'spectral', 'near-infrared', 'geostar', 'spatial data', 'emd', 'pulsar', 'classification', '降噪', '消噪', '图像', '分类', '分割', '变化检测', '融合', '识别', '边缘', '斑点', '提取', '网络', '小波', '纠正', '影像', '经验模态分解', '独立成分', '脉冲星'] }
 ]
@@ -124,7 +139,7 @@ const center = addNode({ id: 'center', type: 'center', label: 'CVEO 课题组', 
 // 研究方向锚点（角度在布局阶段确定）
 const dirNodes = DIR_KEYS.map((name, i) => {
   const meta = directionsData.directions.find(d => d.name === name)
-  return addNode({ id: `dir-${i}`, type: 'direction', label: name, sub: meta?.description?.slice(0, 40) + '…', r: 13, dirIndex: i })
+  return addNode({ id: `dir-${i}`, type: 'direction', label: name, sub: meta?.description, r: 13, dirIndex: i })
 })
 dirNodes.forEach(d => addEdge(center.id, d.id, '聚焦'))
 
@@ -140,7 +155,7 @@ for (const p of papers) {
     dirIndex,
     source: p.dir,
     featured: !!p.featured,
-    href: p.link || undefined,
+    href: paperPath(p.id),
     r: p.featured ? 7 : 3.5
   })
 }
@@ -175,18 +190,17 @@ for (const o of openProjects) {
 // 奖项（科技奖励 + 学生竞赛）
 awards.forEach((a, i) => {
   const isTech = a.type === 'tech'
-  const raw = isTech ? a.project : a.awardName
-  const label = raw.length > 18 ? raw.slice(0, 18) + '…' : raw
+  const label = isTech ? a.project : a.awardName
   const sub = isTech
     ? `${a.awardName} · ${a.prize} · ${a.year}`
     : `${a.prize} · ${a.year}${a.mentor ? ' · ' + a.mentor : ''}`
-  addNode({ id: `award-${i}`, type: 'award', label, sub, r: 7 })
+  addNode({ id: `award-${i}`, type: 'award', label, sub, href: '/#awards', r: 7 })
   addEdge(center.id, `award-${i}`, '荣获')
 })
 
 // 在研项目
 activeProjects.forEach((p, i) => {
-  addNode({ id: `proj-${i}`, type: 'project', label: p.title, sub: `${p.source} · ${p.period}`, href: '/research-projects', r: 6.5 })
+  addNode({ id: `proj-${i}`, type: 'project', label: p.title, sub: [p.source, p.period].filter(Boolean).join(' · ') || p.status, href: p.id ? '/research-projects/#' + p.id : '/research-projects/', r: 6.5 })
   addEdge(center.id, `proj-${i}`, '承担')
 })
 
@@ -255,7 +269,7 @@ gapItems.forEach((n, i) => {
 // ---------- d3-force 碰撞松弛（保持径向结构，仅消除局部重叠） ----------
 const simNodes = nodes.map(n => ({ ...n }))
 const sim = forceSimulation(simNodes)
-  .force('collide', forceCollide(n => n.r + 5).iterations(2))
+  .force('collide', forceCollide(n => n.r + 13).iterations(4))
   .force('homeX', forceX(n => n.x ?? 0).strength(0.9))
   .force('homeY', forceY(n => n.y ?? 0).strength(0.9))
   .stop()

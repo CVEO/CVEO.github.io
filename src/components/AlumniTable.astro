@@ -125,9 +125,19 @@ if (invalidRows.length > 0) {
     <span class="text-sm text-slate-500">{totalItems} 位</span>
   </div>
   
-  <!-- 表格容器 - 固定高度带滚动条 -->
+  <div class="md:hidden">
+    {sortedAlumni.map((a,i)=><details class:list={['border-b py-2', i>=6 && 'hidden']} data-alum>
+      <summary class="cursor-pointer py-2 text-brand-900">
+        <strong>{a.name}</strong>　<span class="text-sm">{a.graduationDate}</span>
+        <span class="block mt-1 ml-4 text-sm text-slate-700">{a.destination}</span>
+      </summary>
+      <p class="text-sm text-slate-600 px-4 pb-2">{'researchDirection' in a ? [DEGREE_MAP[a.degree as keyof typeof DEGREE_MAP],EDUCATION_TYPE_MAP[a.educationType as keyof typeof EDUCATION_TYPE_MAP],a.researchDirection].filter(Boolean).join(' · ') : [a.school,a.project].filter(Boolean).join(' · ')}</p>
+    </details>)}
+    {totalItems>6 && <button type="button" data-more-alumni aria-expanded="false" class="py-3 text-brand-900 underline">展开全部 {totalItems} 位</button>}
+  </div>
+  <div class="hidden md:block">
   <div class="rounded-lg border border-slate-200 overflow-hidden">
-     <div class="overflow-x-auto overflow-y-auto max-h-[500px]">
+     <div role="region" aria-label={title} tabindex="0" class="overflow-x-auto overflow-y-auto max-h-[500px]">
       <table class="min-w-full divide-y divide-slate-200">
         <!-- 表头 -->
         <thead class="bg-slate-50 sticky top-0 z-10">
@@ -241,3 +251,16 @@ if (invalidRows.length > 0) {
     </div>
   )}
 </div>
+</div>
+<script>
+document.querySelectorAll<HTMLButtonElement>('[data-more-alumni]').forEach(btn=>{
+  const label=btn.textContent
+  btn.addEventListener('click',()=>{
+    const expand=btn.getAttribute('aria-expanded')!=='true'
+    btn.setAttribute('aria-expanded',String(expand))
+    btn.textContent=expand?'收起':label
+    btn.parentElement!.querySelectorAll('[data-alum]').forEach((a,i)=>{if(i>=6)a.classList.toggle('hidden',!expand)})
+    if(!expand)btn.scrollIntoView({block:'center'})
+  })
+})
+</script>

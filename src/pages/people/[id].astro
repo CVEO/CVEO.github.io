@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { catalog, keyOf } from '../../lib/catalog'
+import { Image } from 'astro:assets'
+import { resolveImage } from '../../lib/images'
+
+export async function getStaticPaths() {
+  const {records, members, work} = await catalog()
+  return members.flatMap(member => {
+    const papers = records.filter(r => r.links.includes(member))
+    const projects = work.filter(p => p.members.includes(member))
+    return papers.length || projects.length ? [{ params: {id: keyOf(member.id)}, props: {member, papers, projects} }] : []
+  })
+}
+const { member, papers, projects } = Astro.props
+const m = member.data
+const photo = resolveImage('/' + m.photo)
+---
+<BaseLayout title={m.name} description={[m.name,m.role,m.research].filter(Boolean).join(' · ')} alternate="/en/people/">
+  <article class="mx-auto max-w-4xl px-5 py-12">
+    <a href="/team/">← 团队成员</a>
+    <div class="flex flex-wrap gap-6 my-8 items-center">
+      {photo && <Image src={photo} alt={m.name} width={160} height={160} class="rounded-xl object-cover w-32 h-32" />}
+      <div>
+        <h1 class="text-3xl text-brand-900 font-bold">{m.name}</h1>
+        <p class="mt-3">{m.role}</p>
+        {m.research && <p class="text-slate-600">{m.research}</p>}
+      </div>
+    </div>
+    {m.bio && <p>{m.bio}</p>}
+    {m.highlights?.length && <ul class="list-disc ml-5 my-4">{m.highlights.map(h=><li>{h}</li>)}</ul>}
+    {m.externalLink && <a href={m.externalLink}>个人主页 ↗</a>}
+    {projects.length > 0 && <section><h2>参与的科研项目</h2>
+      {projects.map(p => <a href={'/projects/'+p.id+'/'}>{p.title}</a>)}
+    </section>}
+    <section><h2>关联代表作</h2><p class="text-sm text-slate-600 mt-2">仅列出已核实的代表作。</p>
+      {papers.map(r => <div class="border-b py-3">
+        <a href={r.url}>{r.paper.data.title}</a>
+        <p class="text-sm text-slate-600">{r.paper.data.journal} · {r.paper.data.date}</p>
+        {r.paper.data.codeDataLink && <a href={r.paper.data.codeDataLink}>代码与资源 ↗</a>}
+      </div>)}
+    </section>
+  </article>
+</BaseLayout>
+<style>
+  a { @apply block text-brand-800 underline underline-offset-4 py-2; }
+  h2 { @apply text-xl font-bold mt-8 text-brand-900; }
+</style>

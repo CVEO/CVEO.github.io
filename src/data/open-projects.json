@@ -26,7 +26,7 @@
     "year": 2025
   },
   {
-    "name": "RoofMapNet 数据集",
+    "name": "RoofMapSet",
     "type": "dataset",
     "description": "高分辨率影像建筑屋顶结构提取数据集，配套 RoofMapNet 模型发布，服务城市数字孪生应用",
     "url": "https://github.com/CVEO/RoofMapNet",

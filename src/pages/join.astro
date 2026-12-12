@@ -1,4 +1,5 @@
 ---
+import EmailContact from "../components/EmailContact.astro"
 import BaseLayout from '../layouts/BaseLayout.astro'
 import Icon from '../components/icons/Icon.astro'
 import { Image } from 'astro:assets'
@@ -15,7 +16,12 @@ const cveoQr = resolveImage('/assets/social/wechat-cveo.png')
         <Icon name="graduation-cap" class="w-8 h-8 text-white" />
       </div>
       <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 mb-4">加入我们</h1>
-      <p class="text-lg text-slate-600">CVEO课题组期待优秀的你加入，共同探索计算机视觉与地球观测的前沿研究</p>
+      <p class="text-lg text-slate-600">欢迎参与遥感大模型与时空智能体研究，探索影像解译、三维重建与地表监测。</p>
+      <nav aria-label="招生快捷入口" class="mt-5 flex flex-wrap justify-center gap-2 text-sm font-medium text-brand-900">
+        <a class="rounded-lg px-3 py-3 bg-brand-900 text-white" href="#apply">申请材料与联系方式</a>
+        <a class="rounded-lg px-3 py-3 bg-brand-50" href="/team/#faculty">指导老师</a>
+        <a class="rounded-lg px-3 py-3 bg-brand-50" href="/team/#alumni">毕业去向</a>
+      </nav>
     </div>
 
     <!-- 武汉大学 -->
@@ -75,6 +81,30 @@ const cveoQr = resolveImage('/assets/social/wechat-cveo.png')
       </div>
     </div>
 
+    <section class="mb-10 leading-7 text-slate-700">
+      <h2 class="text-2xl font-semibold mb-5 text-slate-900">学生如何参与研究？</h2>
+      <p>可以先从复现一个结果开始，记录数据、参数和失败样例，再与指导老师讨论下一步研究问题。以下任务供选题参考。</p>
+      <div class="grid sm:grid-cols-2 gap-5 mt-5">
+        <article class="bg-brand-50 p-5 rounded-xl">
+          <h3 class="font-semibold text-brand-900">本科科研 · 建筑立面修复</h3>
+          <p class="mt-2">熟悉 Python 与图像处理的同学可选择公开样例，比较修复前后的窗框和墙面边缘，整理一份图像对比报告。</p>
+          <a href="/papers/facts/" class="inline-block py-2 text-brand-800 underline">阅读 FACTS 与学生署名成果</a>
+        </article>
+        <article class="bg-brand-50 p-5 rounded-xl">
+          <h3 class="font-semibold text-brand-900">研究生科研 · 多模态解译</h3>
+          <p class="mt-2">有深度学习基础的同学可比较输入完整与缺少一种模态时的分割结果，按地物类别分析误差。</p>
+          <a href="/papers/stars/" class="inline-block py-2 text-brand-800 underline">查看 STARS 方法与代码</a>
+        </article>
+      </div>
+      <div class="flex flex-wrap gap-x-6 my-5 text-brand-800 underline">
+        <a href="/#awards">获奖与学生竞赛</a><a href="/team/#alumni">毕业去向</a>
+      </div>
+      <h3 class="font-semibold text-lg">常见问题</h3>
+      <details class="border-b py-3"><summary class="cursor-pointer">非遥感专业可以参与吗？</summary><p>欢迎武汉大学各院系本科生参与。请在申请时说明已学课程、做过的项目和希望探索的问题。</p></details>
+      <details class="border-b py-3"><summary class="cursor-pointer">联合培养如何联系？</summary><p>请在邮件中注明意向院校和研究方向，附上简历与成绩单。招生资格和流程以各校当年通知为准。</p></details>
+    </section>
+
+    <details class="mb-6 border-b py-3"><summary class="cursor-pointer">还没有发表论文，如何介绍自己？</summary><p class="py-3">可以介绍课程项目、代码或复现实验，重点写清个人贡献、遇到的问题和改进思路。</p></details>
     <!-- 支持与保障 -->
     <div class="mb-10 p-6 rounded-xl bg-gradient-to-br from-slate-50 to-white border border-slate-200 shadow-sm">
       <div class="flex items-center gap-3 mb-5">
@@ -94,7 +124,7 @@ const cveoQr = resolveImage('/assets/social/wechat-cveo.png')
         </div>
         <div class="p-4 rounded-lg bg-white border border-slate-200">
           <h3 class="font-semibold text-slate-900 mb-1">发展出路</h3>
-          <p class="text-sm text-slate-600">毕业生去向优秀，遍布高校、科研院所与头部企业（见团队成员页）</p>
+          <p class="text-sm text-slate-600">毕业生去向优秀，遍布高校、科研院所与头部企业，<a class="underline text-brand-900" href="/team/#alumni">查看毕业去向</a></p>
         </div>
       </div>
     </div>
@@ -128,7 +158,15 @@ const cveoQr = resolveImage('/assets/social/wechat-cveo.png')
     </div>
 
     <!-- 联系方式 -->
-    <div class="p-6 rounded-xl bg-gradient-to-br from-slate-50 to-white border border-slate-200">
+    <div id="apply" class="scroll-mt-20 p-6 rounded-xl bg-gradient-to-br from-slate-50 to-white border border-slate-200">
+      <h2 class="text-xl font-bold text-brand-900 mb-4">申请材料与联系方式</h2>
+      <ul class="grid md:grid-cols-2 gap-4 text-sm mb-5 leading-6">
+        <li><strong>本科科研</strong>　简历、成绩单，附已学课程和希望尝试的研究问题。</li>
+        <li><strong>硕士研究生</strong>　简历、成绩单和意向研究方向，可附项目或代码链接。</li>
+        <li><strong>博士研究生</strong>　简历、成绩单，建议补充已有研究和下一步拟解决的问题。</li>
+        <li><strong>联合培养</strong>　注明意向院校、专业与研究方向，附简历与成绩单。</li>
+      </ul>
+      <p class="text-sm text-slate-700 mb-5">以上供初次联系参考，正式招生要求以各校当年通知为准。<a href="/research/#kg-graph" class="underline text-brand-800">浏览研究方向与代表作</a></p>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <!-- 邮箱 -->
         <div class="flex flex-col items-center text-center p-5 rounded-lg bg-white border border-slate-200">
@@ -136,7 +174,7 @@ const cveoQr = resolveImage('/assets/social/wechat-cveo.png')
             <Icon name="mail" class="w-6 h-6 text-brand-900" />
           </div>
           <h3 class="text-lg font-semibold text-slate-900 mb-2">邮箱联系</h3>
-          <p class="font-mono text-slate-800 mb-2">cgz#whu.edu.cn</p>
+          <EmailContact />
           <p class="text-xs text-slate-500 leading-relaxed">
             将 <code class="bg-slate-100 px-1 rounded text-brand-900">#</code> 替换为 <code class="bg-slate-100 px-1 rounded text-brand-900">@</code>；
             邮件标题建议「姓名-学校-年级-意向方向」，并附个人简历与成绩单

@@ -1,0 +1,35 @@
+---
+interface Props { bib: string, en?: boolean }
+const { bib, en } = Astro.props
+---
+<div class="citation mt-4 min-w-0">
+  <button type="button" class="rounded-lg px-3 py-2 text-sm font-semibold bg-brand-50 text-brand-900 hover:bg-brand-100" data-bib={bib} data-en={String(!!en)}>
+    {en ? 'Copy BibTeX' : '复制 BibTeX'}
+  </button>
+  <span class="ml-2 text-sm text-slate-600" aria-live="polite"></span>
+</div>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-bib]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const en = btn.dataset.en === 'true'
+      const value = btn.dataset.bib!
+      const status = btn.nextElementSibling!
+      try {
+        await navigator.clipboard.writeText(value)
+        status.textContent = en ? 'Copied' : '已复制'
+      } catch {
+        let field = btn.parentElement!.querySelector('textarea')
+        if (!field) {
+          field = document.createElement('textarea')
+          field.className = 'block w-full h-36 text-sm border p-2 mt-2'
+          field.readOnly = true
+          field.setAttribute('aria-label', 'BibTeX')
+          btn.parentElement!.append(field)
+        }
+        field.value = value
+        field.select()
+        status.textContent = en ? 'Select and copy below' : '请手动复制下方题录'
+      }
+    })
+  })
+</script>

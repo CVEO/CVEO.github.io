@@ -1,9 +1,12 @@
 ---
 import '../styles/tailwind.css'
+import about from '../data/about.json'
 import NavBar from '../components/NavBar.astro'
+import EnglishHeader from '../components/EnglishHeader.astro'
 import Footer from '../components/Footer.astro'
 
 interface Props {
+  alternate?: string
   title?: string
   description?: string
   image?: string
@@ -12,13 +15,25 @@ interface Props {
 
 const {
   title,
-  description = '武汉大学CVEO课题组 - 计算机视觉与地球观测交叉研究团队，聚焦遥感图像分析、深度学习、计算机视觉等前沿研究。',
-  image = '/og-image.jpg',
+  description = '武汉大学 CVEO 课题组。' + about.introduction,
+  image = Astro.url.pathname.startsWith('/en/') ? '/og-research-en.jpg' : '/og-research.jpg',
   type = 'website'
 } = Astro.props
 
+const en = Astro.url.pathname.startsWith('/en/')
+const group = en ? 'CVEO · Wuhan University' : '武汉大学CVEO课题组'
+const counterparts: Record<string, string> = {
+  '/': '/en/', '/team/': '/en/people/', '/research/': '/en/research/',
+  '/research-projects/': '/en/research/', '/software/': '/en/software/',
+  '/join/': '/en/join/', '/collaboration/': '/en/contact/', '/news/': '/en/'
+}
+const alternate = Astro.props.alternate ?? counterparts[Astro.url.pathname] ?? (Astro.url.pathname.startsWith('/software/') ? '/en/software/' : '/en/')
+const path = Astro.url.pathname
+const zhPath = en ? alternate.split('#')[0]! : path
+const enPath = en ? path : alternate
+const paired = (en ? counterparts[zhPath]===path : true) && ['/', '/team/', '/research/', '/software/', '/join/', '/collaboration/'].includes(zhPath) || path.startsWith('/en/papers/') || path.startsWith('/papers/')
 const siteUrl = Astro.site ?? 'https://www.whu-cveo.com'
-const fullTitle = title ? `${title} | 武汉大学CVEO课题组` : '武汉大学CVEO课题组 | 计算机视觉与地球观测交叉研究团队'
+const fullTitle = title ? `${title} | ${group}` : '武汉大学CVEO课题组 | 计算机视觉与地球观测交叉研究团队'
 const canonicalUrl = new URL(Astro.url.pathname, siteUrl)
 const fullImageUrl = image.startsWith('http') ? image : new URL(image, siteUrl).toString()
 
@@ -44,7 +59,7 @@ const structuredData = {
 ---
 
 <!doctype html>
-<html lang="zh" class="scroll-smooth">
+<html lang={en ? 'en' : 'zh-CN'} class="scroll-smooth">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -54,7 +69,7 @@ const structuredData = {
     <meta name="description" content={description} />
     <meta name="keywords" content="武汉大学,CVEO,计算机视觉,地球观测,遥感,深度学习,人工智能,GIS,实验室" />
     <meta name="author" content="武汉大学CVEO课题组" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content={path==='/404.html' || path==='/404/' ? 'noindex, follow' : 'index, follow'} />
     
     <!-- 主题色 -->
     <meta name="theme-color" content="#2d1f5c" />
@@ -66,13 +81,15 @@ const structuredData = {
     <!-- Canonical URL -->
     <link rel="canonical" href={canonicalUrl} />
 
+    {paired && <link rel="alternate" hreflang="zh-CN" href={new URL(zhPath,siteUrl)} />}
+    {paired && <link rel="alternate" hreflang="en" href={new URL(enPath,siteUrl)} />}
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content={type} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={fullImageUrl} />
-    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:locale" content={en ? 'en_US' : 'zh_CN'} />
     <meta property="og:site_name" content="武汉大学CVEO课题组" />
     
     <!-- Twitter Card -->
@@ -86,8 +103,44 @@ const structuredData = {
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   </head>
   <body class="bg-white text-slate-800 antialiased">
-    <NavBar />
+    {en ? <EnglishHeader alternate={alternate} /> : <NavBar alternate={alternate} overview={!paired} />}
     <main class="min-h-screen"><slot /></main>
-    <Footer />
+    {en ? <footer class="border-t text-sm text-slate-600 text-center p-8">CVEO · Wuhan University · <a class="underline" href="/en/contact/">Contact</a></footer> : <Footer />}
+    <script>
+      const language=document.getElementById('language') as HTMLAnchorElement
+      const menu=document.querySelector('header details')
+      document.addEventListener('keydown',e=>{
+        if(e.key==='Escape' && menu?.hasAttribute('open')){
+          menu.removeAttribute('open')
+          menu.querySelector('summary')?.focus()
+        }
+      })
+      document.addEventListener('click',e=>{
+        if(!menu?.contains(e.target as Node)) menu?.removeAttribute('open')
+      })
+      const en=document.documentElement.lang==='en'
+      const path=location.pathname.replace(/\/$/,'')
+      const section=path.replace(/^\/en\/papers\/.*/,'/en/publications')
+        .replace(/^\/papers\/.*/,'/research').replace(/^\/people\/.*/,'/team')
+        .replace(/^\/projects\/.*/,'/research-projects').replace(/^\/software\/.*/,'/software')
+      document.querySelectorAll<HTMLAnchorElement>('header nav a').forEach(a=>{
+        if(a.pathname.replace(/\/$/,'')===section) a.setAttribute('aria-current','page')
+      })
+      // 英文概要页返回上次实际访问的中文栏目，包括页签和成果键。
+      try {
+        if(en){
+          const pair=JSON.parse(sessionStorage.getItem('cveo-language') || 'null')
+          if(pair?.en===location.pathname && new URL(pair.zh,location.origin).origin===location.origin)language.href=pair.zh
+          sessionStorage.removeItem('cveo-language')
+        } else {
+          language.addEventListener('click',()=>{
+            sessionStorage.setItem('cveo-language',JSON.stringify({en:language.pathname,zh:location.pathname+location.hash}))
+          })
+        }
+      }catch{ /* 不允许本地存储时沿用静态链接 */ }
+    </script>
+    <style is:global>
+      header nav a[aria-current=page] { text-decoration:underline; text-underline-offset:6px; font-weight:600 }
+    </style>
   </body>
 </html>

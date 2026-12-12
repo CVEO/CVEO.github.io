@@ -3,21 +3,27 @@
     {
       "name": "多模态遥感智能解译",
       "icon": "eye",
-      "description": "让计算机看懂卫星与无人机影像：地物分类、语义分割、变化检测与目标提取，覆盖从弱监督、自监督到多任务优化的完整技术链",
+      "question": "部分影像缺失时，怎样准确识别地物？",
+      "figure": "mssdf",
+      "caption": "MSSDF 多模态自监督蒸馏框架",
+      "description": "研究多模态表征、自监督学习与跨域迁移，让模型在标注有限时也能完成地物分类、语义分割与变化检测。",
       "papers": [
         { "slug": "our/stars", "label": "STARS" },
         { "slug": "our/triples-mitigating-multi-task-learning-conflicts-for-semantic-change-detection-in-high-resolution-re", "label": "TripleS" },
         { "slug": "our/lmfnet-lightweight-multimodal-fusion-network-for-high-resolution-remote-sensing-image-segmentation", "label": "LMFNet" },
-        { "slug": "our/mssdf", "label": "MSSDF" }
+        { "slug": "our/mssdf", "label": "MSSDF", "illustrated": true }
       ]
     },
     {
       "name": "三维遥感重建与数字孪生",
       "icon": "cube",
-      "description": "从立体影像、卫星视频与点云重建真实三维世界：立体匹配、屋顶结构提取、立面纹理修复与卫星视频目标跟踪",
+      "question": "怎样从遥感影像重建建筑的三维结构？",
+      "figure": "roofmapnet",
+      "caption": "RoofMapNet 屋顶结构提取流程",
+      "description": "从立体影像与点云恢复地表几何，提取屋顶结构、修复立面纹理，探索智能体调用三维量测与分析工具的方法。",
       "papers": [
         { "slug": "our/trigeonet", "label": "TriGeoNet" },
-        { "slug": "our/roofmapnet-utilizing-geometric-primitives-for-depicting-planar-building-roof-structure-from-high-res", "label": "RoofMapNet" },
+        { "slug": "our/roofmapnet-utilizing-geometric-primitives-for-depicting-planar-building-roof-structure-from-high-res", "label": "RoofMapNet", "illustrated": true },
         { "slug": "our/ssup2-supnet-a-multitask-learning-network-for-semantic-stereo-of-satellite-image-pairs", "label": "S2Net" },
         { "slug": "our/facts", "label": "FACTS" }
       ]
@@ -25,9 +31,12 @@
     {
       "name": "全域遥感监测与时空智能",
       "icon": "chart",
-      "description": "长时序、大范围的地球动态观测：植被生产力估算、农林水草与环境监测、社会经济指标反演",
+      "question": "怎样从长期观测中识别植被与水体的变化？",
+      "figure": "expcasa",
+      "caption": "EXP-CASA 陆地植被生产力估算论文",
+      "description": "结合时序遥感、地面观测和专业模型，估算植被生产力，研究森林与水生态变化，探索可复核的智能监测方法。",
       "papers": [
-        { "slug": "our/enhancing-terrestrial-net-primary-productivity-estimation-with-exp-casa-a-novel-light-use-efficiency", "label": "EXP-CASA" },
+        { "slug": "our/enhancing-terrestrial-net-primary-productivity-estimation-with-exp-casa-a-novel-light-use-efficiency", "label": "EXP-CASA", "illustrated": true },
         { "slug": "our/nighttime-light-imagery-or-mobile-phone-footprints-which-better-reflects-urban-socio-economics-at-th", "label": "遥感经济学" },
         { "slug": "our/detection-of-vegetation-coverage-changes-in-the-yellow-river-basin-from-2003-to-2020", "label": "黄河流域植被" }
       ]

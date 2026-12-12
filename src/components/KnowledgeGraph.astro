@@ -1,17 +1,6 @@
 ---
 import Icon from './icons/Icon.astro'
-/**
- * 研究成果知识图谱（交互版）。
- *
- * 渲染架构：布局由 scripts/build-knowledge-graph.mjs 构建期生成；
- * 本组件把边画进一层静态 SVG、节点渲染为绝对定位的 DOM 元素，
- * 两者包在同一个 world 容器里，用 CSS translate3d+scale 做
- * 平移缩放 —— 变换由浏览器合成器（GPU）处理，不触发重排重绘，
- * 141+ 节点下保持 60fps。无 JS 时图谱完整可见，节点仍可聚焦。
- *
- * 节点类型可视化：图标（论文/代码/数据集/奖项/项目/导师）
- * + 颜色 + 尺寸层级 + 非论文节点常显标签 + 扇区底纹。
- */
+// 构建期布局，SVG 连线与可聚焦的节点共用一个坐标系。
 import graph from '../data/knowledge-graph.json'
 
 interface GraphNode {
@@ -152,181 +141,193 @@ const nodeById = new Map(nodes.map(n => [n.id, n]))
 ---
 
 <div class="kg-root relative scroll-mt-24" id="knowledge-graph">
-  <!-- 缩放控制条 -->
-  <div class="flex items-center justify-end gap-1.5 mb-3">
-    <span class="text-xs text-slate-500 hidden md:inline mr-1">滚轮缩放 · 拖拽平移 · 点击节点看详情</span>
-    <button type="button" id="kg-zoom-out" class="kg-zoom-btn" aria-label="缩小">−</button>
-    <button type="button" id="kg-zoom-reset" class="kg-zoom-btn" aria-label="重置视图">重置</button>
-    <button type="button" id="kg-zoom-in" class="kg-zoom-btn" aria-label="放大">＋</button>
-    <button type="button" id="kg-fullscreen" class="kg-zoom-btn" aria-label="全屏">
+  <div class="flex items-center flex-wrap gap-2 mb-3">
+    <select id="kg-picker" aria-label="按名称选择图中成果" class="bg-white h-11 rounded-lg border border-slate-300 px-2 text-sm text-brand-900 min-w-0 flex-1 basis-60 max-w-full">
+      <option value="">按名称选择图中成果</option>
+      {legendTypes.map(t => (
+        <optgroup label={t.zh} data-group={t.key}>
+          {nodes.filter(n => n.type === t.key).sort((a,b) => (b.year || 0)-(a.year || 0)).map(n => (
+            <option value={n.id}>{n.year ? n.year + ' · ' : ''}{n.label}</option>
+          ))}
+        </optgroup>
+      ))}
+    </select>
+    <div class="flex gap-1 items-center">
+      <button id="kg-explore" type="button" class="kg-zoom-btn" aria-pressed="false">自由浏览</button>
+      <button type="button" id="kg-zoom-out" class="kg-zoom-btn" aria-label="缩小">−</button>
+      <button type="button" id="kg-zoom-reset" class="kg-zoom-btn" aria-label="重置视图">重置</button>
+      <button type="button" id="kg-zoom-in" class="kg-zoom-btn" aria-label="放大">＋</button>
+      <button type="button" id="kg-fullscreen" class="kg-zoom-btn" aria-label="全屏">
       <Icon name="fullscreen" class="w-3.5 h-3.5" />
-    </button>
+      </button>
+    </div>
   </div>
-
-  <!-- 图谱舞台：固定高度，全图初始可见，滚轮/拖拽/全屏探索 -->
-  <!-- html-validate-disable no-inline-style -->
-  <div id="kg-stage" class="relative h-[420px] sm:h-[520px] lg:h-[600px] rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white overflow-hidden touch-none select-none cursor-grab">
-    <!-- 图例（舞台内悬浮，滚动页面时始终与图谱同屏可见） -->
-    <div class="absolute top-2 left-2 z-10 max-w-[calc(100%-1rem)]" id="kg-legend-wrap">
-      <div class="flex flex-wrap items-center gap-1.5 rounded-lg border border-slate-200 bg-white/90 p-1.5 shadow-sm" id="kg-legend">
+  <div id="kg-legend" class="flex gap-x-1.5 gap-y-2 flex-wrap mb-3">
         {legendTypes.map(t => (
           <button
             type="button"
             class="kg-legend-btn inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-xs border border-slate-200 bg-white text-slate-600 hover:border-brand-300 transition-colors"
-            data-type={t.key}
+            data-type={t.key} aria-pressed="true"
           >
             <Icon name={legendIcon[t.key] ?? 'doc'} class="w-3 h-3" strokeWidth={1.5} />
-            {t.zh} <span class="text-slate-500 hidden sm:inline">{t.en}</span>
+            {t.zh} <span>{nodes.filter(n => n.type === t.key).length}</span>
+          </button>
+        ))}
+  </div>
+  <div class="relative" id="kg-view">
+  <!-- html-validate-disable no-inline-style -->
+    <div id="kg-stage" class="relative h-[370px] sm:h-[540px] lg:h-[620px] rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white overflow-hidden select-none">
+      <div id="kg-world" data-world={WORLD} class="absolute left-0 top-0 will-change-transform" style={`width:${WORLD}px;height:${WORLD}px;transform-origin:0 0`}>
+        <!-- 扇区底纹 + 边（静态 SVG 层） -->
+        <svg class="absolute left-0 top-0 pointer-events-none" width={WORLD} height={WORLD} viewBox={`0 0 ${WORLD} ${WORLD}`} aria-hidden="true">
+          {nodes.filter(n => n.type === 'direction').map(d => (
+            <path d={sectorWedge(d.dirIndex ?? 0)} fill="rgba(107,78,255,0.035)" stroke="rgba(107,78,255,0.08)" stroke-width="1" />
+          ))}
+          <g id="kg-edges">
+            {uniqueEdges.map(e => {
+              const s = nodeById.get(e.s)
+              const t = nodeById.get(e.t)
+              if (!s || !t) return null
+              const isFaculty = e.rel === '通讯作者'
+              return (
+                <line
+                  class={`kg-edge ${isFaculty ? 'kg-edge-faculty' : ''}`}
+                  data-s={e.s}
+                  data-t={e.t}
+                  x1={s.x + C} y1={s.y + C} x2={t.x + C} y2={t.y + C}
+                  stroke={isFaculty ? '#dbe3f0' : '#d3dcf0'}
+                  stroke-width={isFaculty ? 0.7 : 1.1}
+                />
+              )
+            })}
+          </g>
+        </svg>
+
+        <!-- 节点层（DOM，GPU 合成） -->
+        {nodes.map(n => {
+          const p = paletteOf(n)
+          const size = nodeSize(n)
+          const left = n.x + C
+          const top = n.y + C
+          const isPaper = n.type === 'paper'
+          const showLabel = !isPaper || n.featured
+          const label = n.label.length > 18 ? n.label.slice(0, 18) + '…' : n.label
+          const icon = typeIcon[n.type]
+          const href = n.href || (n.type === 'direction' ? '#kg-dir-' + n.dirIndex : '#kg-' + n.id)
+          return (
+            <a
+              href={href}
+              data-node={n.id}
+              data-type={n.type}
+              data-label={n.label}
+              data-sub={n.sub || ''}
+              data-year={n.year || ''}
+              data-href={n.href || (n.type === 'direction' ? href : '')}
+              draggable="false"
+              aria-pressed="false"
+              tabindex="0"
+              role="button"
+              aria-label={`${detailTypeLabel[n.type]}：${n.label}`}
+              class={`kg-node absolute flex flex-col items-center justify-start ${isPaper ? '' : 'gap-1'}`}
+              style={`left:${left}px;top:${top}px`}
+            >
+              {n.type === 'direction' ? (
+                <span
+                  class="kg-shape inline-flex items-center gap-1.5 px-3 h-8 rounded-full border font-semibold text-sm whitespace-nowrap shadow-sm"
+                  style={`background:${p.bg};border-color:${p.border};color:${p.text}`}
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d={typeIcon.direction} />
+                  </svg>
+                  {n.label}
+                </span>
+              ) : n.type === 'center' ? (
+                <span
+                  class="kg-shape flex flex-col items-center justify-center rounded-full shadow-md"
+                  style={`width:${size}px;height:${size}px;background:${p.bg};border:2px solid ${p.border}`}
+                >
+                  <span class="text-white font-bold" style="font-size:13px">CVEO</span>
+                  <span class="text-violet-200" style="font-size:8px">课题组</span>
+                </span>
+              ) : (
+                <span
+                  class={`kg-shape flex items-center justify-center ${isPaper ? 'rounded-full' : 'rounded-lg'} shadow-sm ${n.featured ? 'kg-featured-ring' : ''}`}
+                  style={`width:${size}px;height:${size}px;background:${p.bg};border:${n.featured ? 2 : 1.5}px solid ${p.border}`}
+                >
+                  {!isPaper && (
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke={p.text} stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d={icon} />
+                    </svg>
+                  )}
+                </span>
+              )}
+              {showLabel && n.type !== 'center' && n.type !== 'direction' && (
+                <span class={`kg-nlabel absolute top-full pointer-events-none w-max max-w-[135px] break-words leading-tight text-center text-slate-600 ${isPaper ? 'kg-plabel mt-1 text-[10px] font-medium' : 'text-[11px] font-medium'}`}>
+                  {label}
+                </span>
+              )}
+              <span class="sr-only">{n.label}</span>
+            </a>
+          )
+        })}
+      </div>
+
+      <div id="kg-sectors">
+        {nodes.filter(n => n.type === 'direction').map(d => (
+          <button type="button" data-sector={d.id} class="absolute h-11 text-xs sm:text-sm px-2 font-semibold text-brand-900 hover:underline">
+            <span class="sr-only">聚焦</span>
+            <span class="hidden sm:inline">{d.label}</span>
+            <span class="sm:hidden">{['多模态解译','三维重建','时空监测'][d.dirIndex!]}</span>
+            <span class="font-normal text-slate-600"> · {nodes.filter(n => n.type === 'paper' && n.dirIndex === d.dirIndex).length} 篇</span>
           </button>
         ))}
       </div>
-    </div>
-    <div id="kg-world" class="absolute left-0 top-0 will-change-transform" style={`width:${WORLD}px;height:${WORLD}px;transform-origin:0 0`}>
-      <!-- 扇区底纹 + 边（静态 SVG 层） -->
-      <svg class="absolute left-0 top-0 pointer-events-none" width={WORLD} height={WORLD} viewBox={`0 0 ${WORLD} ${WORLD}`} aria-hidden="true">
-        {nodes.filter(n => n.type === 'direction').map(d => (
-          <path d={sectorWedge(d.dirIndex ?? 0)} fill="rgba(107,78,255,0.035)" stroke="rgba(107,78,255,0.08)" stroke-width="1" />
-        ))}
-        {nodes.filter(n => n.type === 'direction').map(d => {
-          const a = (-90 + (d.dirIndex ?? 0) * 120) * Math.PI / 180
-          return (
-            <text
-              x={C + 596 * Math.cos(a)}
-              y={C + 596 * Math.sin(a)}
-              text-anchor="middle"
-              dominant-baseline="middle"
-              font-size="18"
-              font-weight="700"
-              fill="#2d1f5c"
-              opacity="0.85"
-              stroke="#f8fafc"
-              stroke-width="4"
-              paint-order="stroke"
-            >{d.label}</text>
-          )
-        })}
-        <g id="kg-edges">
-          {uniqueEdges.map(e => {
-            const s = nodeById.get(e.s)
-            const t = nodeById.get(e.t)
-            if (!s || !t) return null
-            const isFaculty = e.rel === '通讯作者'
-            return (
-              <line
-                class={`kg-edge ${isFaculty ? 'kg-edge-faculty' : ''}`}
-                data-s={e.s}
-                data-t={e.t}
-                x1={s.x + C} y1={s.y + C} x2={t.x + C} y2={t.y + C}
-                stroke={isFaculty ? '#dbe3f0' : '#d3dcf0'}
-                stroke-width={isFaculty ? 0.7 : 1.1}
-              />
-            )
-          })}
-        </g>
-      </svg>
+      <!-- Tooltip（跟随光标，悬停即现） -->
+      <div id="kg-tooltip" class="hidden absolute z-20 pointer-events-none max-w-[260px] rounded-lg border border-slate-200 bg-white shadow-lg px-3 py-2">
+        <p id="kg-tooltip-type" class="text-[10px] font-medium text-brand-900 mb-0.5"></p>
+        <p id="kg-tooltip-title" class="text-xs font-semibold text-slate-900 leading-snug"></p>
+        <p id="kg-tooltip-sub" class="hidden text-[11px] text-slate-500 mt-0.5"></p>
+        <p id="kg-tooltip-hint" class="text-xs text-slate-600 mt-1.5 pt-1.5 border-t border-slate-100">单击查看详情</p>
+      </div>
 
-      <!-- 节点层（DOM，GPU 合成） -->
-      {nodes.map(n => {
-        const p = paletteOf(n)
-        const size = nodeSize(n)
-        const left = n.x + C
-        const top = n.y + C
-        const isPaper = n.type === 'paper'
-        const showLabel = !isPaper || n.featured
-        const label = n.label.length > 30 ? n.label.slice(0, 30) + '…' : n.label
-        const icon = typeIcon[n.type]
-        const href = n.href || (n.type === 'direction' ? '#kg-dir-' + n.dirIndex : '#kg-' + n.id)
-        return (
-          <a
-            href={href}
-            data-node={n.id}
-            data-type={n.type}
-            data-label={n.label}
-            data-sub={n.sub || ''}
-            data-year={n.year || ''}
-            data-href={n.href || ''}
-            tabindex="0"
-            role="button"
-            aria-label={`${detailTypeLabel[n.type]}：${n.label}`}
-            class={`kg-node absolute flex flex-col items-center justify-start ${isPaper ? '' : 'gap-1'}`}
-            style={`left:${left}px;top:${top}px`}
-          >
-            {n.type === 'direction' ? (
-              <span
-                class="kg-shape inline-flex items-center gap-1.5 px-3 h-8 rounded-full border font-semibold text-sm whitespace-nowrap shadow-sm"
-                style={`background:${p.bg};border-color:${p.border};color:${p.text}`}
-              >
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d={typeIcon.direction} />
-                </svg>
-                {n.label}
-              </span>
-            ) : n.type === 'center' ? (
-              <span
-                class="kg-shape flex flex-col items-center justify-center rounded-full shadow-md"
-                style={`width:${size}px;height:${size}px;background:${p.bg};border:2px solid ${p.border}`}
-              >
-                <span class="text-white font-bold" style="font-size:13px">CVEO</span>
-                <span class="text-violet-200" style="font-size:8px">课题组</span>
-              </span>
-            ) : (
-              <span
-                class={`kg-shape flex items-center justify-center ${isPaper ? 'rounded-full' : 'rounded-lg'} shadow-sm ${n.featured ? 'kg-featured-ring' : ''}`}
-                style={`width:${size}px;height:${size}px;background:${p.bg};border:${n.featured ? 2 : 1.5}px solid ${p.border}`}
-              >
-                {!isPaper && (
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke={p.text} stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d={icon} />
-                  </svg>
-                )}
-              </span>
-            )}
-            {showLabel && n.type !== 'center' && n.type !== 'direction' && (
-              <span class={`kg-nlabel leading-tight text-center text-slate-600 ${isPaper ? 'kg-plabel mt-1 text-[10px] font-medium' : 'text-[11px] font-medium'}`}>
-                {label}
-              </span>
-            )}
-            <span class="sr-only">{n.label}</span>
-          </a>
-        )
-      })}
     </div>
-
-    <!-- Tooltip（跟随光标，悬停即现） -->
-    <div id="kg-tooltip" class="hidden absolute z-20 pointer-events-none max-w-[260px] rounded-lg border border-slate-200 bg-white shadow-lg px-3 py-2">
-      <p id="kg-tooltip-type" class="text-[10px] font-medium text-brand-900 mb-0.5"></p>
-      <p id="kg-tooltip-title" class="text-xs font-semibold text-slate-900 leading-snug"></p>
-      <p id="kg-tooltip-sub" class="hidden text-[11px] text-slate-500 mt-0.5"></p>
-      <p id="kg-tooltip-hint" class="hidden text-[10px] text-slate-500 mt-1.5 pt-1.5 border-t border-slate-100">单击查看详情 · 双击打开链接</p>
-    </div>
-
     <!-- 详情卡 -->
-    <div id="kg-detail" class="hidden absolute top-3 right-3 w-64 rounded-lg border border-slate-200 bg-white/95 backdrop-blur shadow-lg p-4 z-10">
+    <div id="kg-detail" aria-live="polite" class="hidden rounded-lg border border-slate-200 bg-white p-4 mt-2 lg:mt-0 lg:absolute lg:top-3 lg:right-3 lg:w-64 lg:shadow-lg z-10">
       <div class="flex items-start justify-between gap-2 mb-1.5">
         <span id="kg-detail-type" class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-brand-50 text-brand-900 border border-brand-100"></span>
-        <button type="button" id="kg-detail-close" class="text-slate-500 hover:text-slate-600 leading-none" aria-label="关闭详情">✕</button>
+        <button type="button" id="kg-detail-close" class="w-11 h-11 -my-2 text-slate-700 hover:text-slate-600 leading-none" aria-label="关闭详情">✕</button>
       </div>
       <p id="kg-detail-title" class="text-sm font-semibold text-slate-900 leading-snug mb-1"></p>
       <p id="kg-detail-sub" class="text-xs text-slate-500 mb-3"></p>
-      <a id="kg-detail-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1 text-sm text-brand-900 font-medium hover:text-brand-700">
+      <a id="kg-detail-link" href="/research/#papers" target="_blank" rel="noopener noreferrer" class="hidden min-h-11 inline-flex items-center gap-1 text-sm text-brand-900 font-medium hover:text-brand-700">
         <span id="kg-detail-action">查看详情</span> →
       </a>
+      <button type="button" id="kg-related" hidden class="ml-3 min-h-11 text-sm text-brand-900 underline">在论文目录查看</button>
     </div>
 
-    <!-- 操作提示 -->
-    <div class="absolute bottom-2 left-1/2 -translate-x-1/2 text-[11px] text-slate-500 bg-white/80 rounded-full px-3 py-1 pointer-events-none">
-      滚轮缩放 · 拖拽平移 · 点击节点查看详情 · 双击方向名聚焦扇区
-    </div>
   </div>
-
+  <p id="kg-hint" class="mt-2 text-sm text-slate-600">点选节点查看详情，或开启自由浏览后拖动、滚轮缩放。</p>
 </div>
 
 <style>
   .kg-zoom-btn {
-    @apply w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-brand-900 hover:border-brand-300 text-sm font-medium transition-colors inline-flex items-center justify-center;
+    @apply min-w-11 whitespace-nowrap px-1 sm:px-2 h-11 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-brand-900 hover:border-brand-300 text-sm font-medium transition-colors inline-flex items-center justify-center;
   }
-  .kg-legend-btn.kg-off {
-    @apply opacity-40;
+  .kg-legend-btn { @apply min-h-11 lg:min-h-9; }
+  .kg-root [hidden] { display: none; }
+  .kg-legend-btn[aria-pressed=true], #kg-explore[aria-pressed=true] {
+    @apply border-brand-200 text-brand-900 bg-brand-50;
+  }
+  .kg-legend-btn[aria-pressed=false] { @apply line-through; }
+  [data-sector="dir-0"] { top: 0; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+  [data-sector="dir-1"] { bottom: 0; right: 1%; }
+  [data-sector="dir-2"] { bottom: 0; left: 1%; }
+  #kg-stage { touch-action: pan-y pinch-zoom; }
+  #kg-stage.exploring { touch-action: none; cursor: grab; }
+  .kg-root:fullscreen { @apply bg-white p-3 overflow-auto; }
+  .kg-root:fullscreen #kg-stage { height: max(240px, calc(100dvh - 200px)); }
+  @media (max-width: 640px) {
+    .kg-root:fullscreen #kg-stage { height: max(240px, calc(100dvh - 320px)); }
   }
   .kg-node {
     transform: translate(-50%, -50%);
@@ -349,35 +350,13 @@ const nodeById = new Map(nodes.map(n => [n.id, n]))
   #kg-stage.kg-panning {
     cursor: grabbing !important;
   }
-  #kg-stage:fullscreen {
-    width: 100%;
-    height: 100%;
-    border-radius: 0;
-    background: #ffffff;
-  }
-  /* 邻域高亮 */
-  #kg-stage[data-focus] .kg-node:not(.kg-hit) {
-    opacity: 0.12;
-  }
-  #kg-stage[data-focus] svg .kg-edge:not(.kg-hit) {
-    opacity: 0.06;
-  }
-  #kg-stage[data-focus] .kg-hit {
-    opacity: 1;
-  }
-  /* featured 论文标签：默认隐藏避免中心区叠压，放大或悬停邻域时显示 */
-  .kg-plabel {
-    opacity: 0;
-    transition: opacity 0.2s ease;
-  }
-  #kg-stage.kg-zoomed-in .kg-plabel,
-  #kg-stage.kg-zoomed-in .kg-node.kg-hit .kg-plabel,
-  #kg-stage.kg-zoomed-in .kg-node:hover .kg-plabel {
-    opacity: 1;
-  }
-  #kg-stage[data-focus] .kg-node.kg-hit .kg-plabel {
-    opacity: 1;
-  }
+  .kg-edge.kg-hit { stroke: #6349bf; stroke-width: 2.5; }
+  #kg-stage[data-focus] .kg-edge:not(.kg-hit) { opacity: .25; }
+  .kg-hit .kg-shape { outline: 3px solid #6349bf; outline-offset: 3px; }
+  .kg-node[aria-pressed=true] .kg-shape { outline-width: 5px; }
+  .kg-nlabel { display: none; }
+  .kg-zoomed-in .kg-nlabel { display: block; }
+  #kg-stage[data-focus] .kg-node:not(.kg-hit) .kg-nlabel { display: none; }
   /* 图例过滤隐藏 */
   .kg-hidden {
     display: none !important;
@@ -401,7 +380,6 @@ const nodeById = new Map(nodes.map(n => [n.id, n]))
     const tooltipType = document.getElementById('kg-tooltip-type')!
     const tooltipTitle = document.getElementById('kg-tooltip-title')!
     const tooltipSub = document.getElementById('kg-tooltip-sub')!
-    const tooltipHint = document.getElementById('kg-tooltip-hint')!
 
     const detailTypeLabel: Record<string, string> = {
       center: '课题组 / Group', direction: '研究方向 / Direction', paper: '论文 / Paper',
@@ -410,205 +388,174 @@ const nodeById = new Map(nodes.map(n => [n.id, n]))
     }
     const detailActionMap: Record<string, string> = {
       paper: '打开论文', repo: 'GitHub 仓库', dataset: 'GitHub 获取',
-      project: '查看项目', faculty: '查看团队'
+      project: '查看项目', award: '获奖记录', direction: '方向介绍', faculty: '查看团队'
     }
 
-    // 邻接表
-    const adjacency = new Map<string, Set<string>>()
-    edgeEls.forEach(e => {
-      const s = e.dataset.s!, t = e.dataset.t!
-      if (!adjacency.has(s)) adjacency.set(s, new Set())
-      if (!adjacency.has(t)) adjacency.set(t, new Set())
-      adjacency.get(s)!.add(t)
-      adjacency.get(t)!.add(s)
-    })
+    const root = document.getElementById('knowledge-graph')!
+    const picker = document.getElementById('kg-picker') as HTMLSelectElement
+    const explore = document.getElementById('kg-explore')!
+    const byId = new Map(nodeAnchors.map(a => [a.dataset.node!, a]))
+    const hiddenTypes = new Set<string>()
+    const edges = edgeEls.map(line => ({
+      line, source: byId.get(line.dataset.s!)!, target: byId.get(line.dataset.t!)!
+    }))
+    let selected: HTMLAnchorElement | null = null
+    let highlighted: HTMLAnchorElement | null = null
+    let trigger: HTMLElement | null = null
 
-    // ---- 邻域高亮 ----
-    let pinnedId: string | null = null
-    function highlight(nodeId: string | null) {
-      const id = nodeId ?? pinnedId
-      if (!id) {
-        stage!.removeAttribute('data-focus')
-        nodeAnchors.forEach(a => a.classList.remove('kg-hit'))
-        edgeEls.forEach(e => e.classList.remove('kg-hit'))
-        return
+    function highlight(node: HTMLAnchorElement | null) {
+      if (node === highlighted) return
+      highlighted = node
+      if (node) stage!.dataset.focus = node.dataset.node
+      else stage!.removeAttribute('data-focus')
+      const neighbors = new Set([node])
+      for (const { line, source, target } of edges) {
+        const hit = (source === node || target === node) && !line.classList.contains('kg-hidden')
+        line.classList.toggle('kg-hit', hit)
+        if (hit) { neighbors.add(source); neighbors.add(target) }
       }
-      const neighbors = adjacency.get(id) || new Set()
-      stage!.setAttribute('data-focus', id)
-      nodeAnchors.forEach(a => a.classList.toggle('kg-hit', a.dataset.node === id || neighbors.has(a.dataset.node!)))
-      edgeEls.forEach(e => e.classList.toggle('kg-hit', e.dataset.s === id || e.dataset.t === id))
+      for (const a of nodeAnchors) a.classList.toggle('kg-hit', neighbors.has(a))
     }
 
-    function showDetail(a: HTMLAnchorElement) {
-      const type = a.dataset.type!
-      detailType.textContent = detailTypeLabel[type] || type
-      detailTitle.textContent = a.dataset.label!
-      detailSub.textContent = a.dataset.sub || (a.dataset.year ? `${a.dataset.year} 年` : '')
-      const href = a.dataset.href
+    function hideTip() { tooltip.classList.add('hidden') }
+
+    function closeDetail(restore = false) {
+      if (selected?.dataset.type === 'direction') fit()
+      selected?.setAttribute('aria-pressed', 'false')
+      selected = null
+      picker.value = ''
+      highlight(null)
+      hideTip()
+      detail.classList.add('hidden')
+      if (restore) trigger?.focus({ preventScroll: true })
+    }
+
+    function selectNode(node: HTMLAnchorElement, source: HTMLElement) {
+      closeDetail()
+      selected = node
+      trigger = source
+      node.setAttribute('aria-pressed', 'true')
+      const { type, label, year, sub, href } = node.dataset
+      if (type === 'direction') zoomToSector(node)
+      else if (type === 'center') fit()
+      else picker.value = node.dataset.node!
+      highlight(node)
+      detailType.textContent = detailTypeLabel[type!] || ''
+      detailTitle.textContent = label!
+      detailSub.textContent = sub || (year ? year + ' 年' : '')
+      document.getElementById('kg-related')!.hidden = type !== 'paper'
+      detailLink.classList.toggle('hidden', !href)
       if (href) {
         detailLink.href = href
-        detailAction.textContent = detailActionMap[type] || '查看详情'
-        detailLink.classList.remove('hidden')
-      } else {
-        detailLink.classList.add('hidden')
+        detailAction.textContent = detailActionMap[type!] || '查看详情'
       }
       detail.classList.remove('hidden')
+      detail.scrollIntoView({ block: 'nearest', behavior: 'instant' })
     }
 
-    // 事件委托：pointerover/out 覆盖 hover 高亮
-    const typeZh: Record<string, string> = {
-      center: '课题组 / Group', direction: '研究方向 / Direction', paper: '论文 / Paper',
-      repo: '开源代码 / Code', dataset: '数据集 / Dataset', award: '奖项 / Award',
-      project: '在研项目 / Project', faculty: '导师 / Faculty'
+    function nodeOf(e: Event) {
+      return (e.target as Element).closest<HTMLAnchorElement>('[data-node]')
     }
-    stage.addEventListener('pointerover', (e) => {
-      const a = (e.target as Element).closest('a[data-node]') as HTMLAnchorElement | null
-      highlight(a ? a.dataset.node! : null)
-      if (!a) {
-        tooltip!.classList.add('hidden')
-        return
-      }
-      tooltipType!.textContent = typeZh[a.dataset.type!] || a.dataset.type!
-      tooltipTitle!.textContent = a.dataset.label!
-      const sub = a.dataset.sub || (a.dataset.year ? a.dataset.year + ' 年' : '')
-      tooltipSub!.textContent = sub
-      tooltipSub!.classList.toggle('hidden', !sub)
-      tooltipHint!.classList.toggle('hidden', !a.dataset.href)
-      tooltip!.classList.remove('hidden')
+    stage.addEventListener('pointerover', e => {
+      if (e.pointerType !== 'mouse' || pressing || selected) return
+      const a = nodeOf(e)
+      if (!a) { hideTip(); highlight(null); return }
+      if (a === highlighted) return
+      highlight(a)
+      const { type, label, sub, year } = a.dataset
+      tooltipType.textContent = detailTypeLabel[type!] || ''
+      tooltipTitle.textContent = label!
+      tooltipSub.textContent = sub || (year ? year + ' 年' : '')
+      tooltipSub.classList.toggle('hidden', !tooltipSub.textContent)
+      tooltip.classList.remove('hidden')
     })
-    stage.addEventListener('pointermove', (e) => {
-      if (tooltip!.classList.contains('hidden')) return
-      const r = stage!.getBoundingClientRect()
-      // 光标右上跟随，越界时翻转到左下
-      let x = e.clientX - r.left + 14
-      let y = e.clientY - r.top + 14
-      const tw = tooltip!.offsetWidth
-      const th = tooltip!.offsetHeight
-      if (x + tw > r.width - 8) x = e.clientX - r.left - tw - 12
-      if (y + th > r.height - 8) y = e.clientY - r.top - th - 12
-      tooltip!.style.left = x + 'px'
-      tooltip!.style.top = y + 'px'
+    stage.addEventListener('pointermove', e => {
+      if (tooltip.classList.contains('hidden')) return
+      const r = stage.getBoundingClientRect()
+      const x = e.clientX - r.left, y = e.clientY - r.top
+      const tw = tooltip.offsetWidth, th = tooltip.offsetHeight
+      tooltip.style.left = Math.max(4, x + tw + 20 > r.width ? x - tw - 12 : x + 12) + 'px'
+      tooltip.style.top = Math.max(4, y + th + 20 > r.height ? y - th - 12 : y + 12) + 'px'
     })
-    stage.addEventListener('pointerleave', () => tooltip!.classList.add('hidden'))
-    stage.addEventListener('pointerleave', () => highlight(null))
-
-    // 自算双击：同节点 350ms 内两次单击（不依赖原生 dblclick，规避 pointer capture 事件重定向）
-    let lastClickId: string | null = null
-    let lastClickTime = 0
-
-    stage.addEventListener('click', (e) => {
-      // 拖拽平移结束后的 click 一律丢弃，避免误弹详情
-      if (suppressClick || dragStarted) {
-        suppressClick = false
-        return
-      }
-      const a = (e.target as Element).closest('a[data-node]') as HTMLAnchorElement | null
-      if (!a) {
-        pinnedId = null
-        lastClickId = null
-        highlight(null)
-        detail.classList.add('hidden')
-        return
-      }
-      const id = a.dataset.node!
-      // 方向锚点：单击定位方向卡；双击聚焦扇区
-      if (a.getAttribute('href')?.startsWith('#kg-dir-')) {
-        const now = performance.now()
-        if (lastClickId === id && now - lastClickTime < 350) {
-          lastClickId = null
-          markAdjusted()
-          zoomToSector(a)
-        } else {
-          lastClickId = id
-          lastClickTime = now
-          pinnedId = null
-        }
-        return
-      }
+    stage.addEventListener('pointerleave', () => { hideTip(); highlight(selected) })
+    stage.addEventListener('click', e => {
+      const sector = (e.target as Element).closest<HTMLElement>('[data-sector]')
+      const a = sector ? byId.get(sector.dataset.sector!) : nodeOf(e)
       e.preventDefault()
-      const now = performance.now()
-      // 自算双击：直接打开链接
-      if (lastClickId === id && now - lastClickTime < 350) {
-        lastClickId = null
-        lastClickTime = 0
-        openNodeLink(a)
-        return
-      }
-      // 单击：固定高亮 + 详情卡
-      lastClickId = id
-      lastClickTime = now
-      pinnedId = pinnedId === id ? null : id
-      highlight(pinnedId)
-      if (pinnedId === id) {
-        showDetail(a)
-      } else {
-        detail.classList.add('hidden')
+      if (suppressClick || dragStarted) return
+      if (!a || a === selected) { closeDetail(); return }
+      selectNode(a, sector || a)
+      if (e.detail === 0) {
+        (a.dataset.href ? detailLink : document.getElementById('kg-detail-close')!).focus({ preventScroll: true })
       }
     })
-    // 原生 dblclick 兜底：覆盖「单次物理按下即派发 dblclick」的场景（自动化/触屏双击）
-    // 自算双击（两次 click）已先触发导航时，600ms 内的原生 dblclick 跳过防重复开窗
-    stage.addEventListener('dblclick', (e) => {
-      if (performance.now() - lastNavAt < 600) {
-        e.preventDefault()
-        return
-      }
-      const a = (e.target as Element).closest('a[data-node]') as HTMLAnchorElement | null
-      if (!a) return
-      if (a.dataset.type === 'direction') {
-        markAdjusted()
-        zoomToSector(a)
-        return
-      }
-      e.preventDefault()
-      openNodeLink(a)
+    stage.addEventListener('keydown', e => {
+      const a = nodeOf(e)
+      if (a && e.key === ' ') { e.preventDefault(); a.click() }
     })
+    root.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeDetail(true)
+        setExplore(false)
+      }
+    })
+    picker.addEventListener('change', () => {
+      const node = byId.get(picker.value)
+      if (node) { fit(); selectNode(node, picker) }
+      else closeDetail()
+    })
+    document.getElementById('kg-detail-close')!.addEventListener('click', () => closeDetail(true))
 
-    stage.addEventListener('keydown', (e) => {
-      const a = (e.target as Element).closest('a[data-node]') as HTMLAnchorElement | null
-      if (!a) return
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault()
-        a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
-      }
-    })
-    document.getElementById('kg-detail-close')?.addEventListener('click', () => {
-      pinnedId = null
-      highlight(null)
-      detail.classList.add('hidden')
-    })
-
-    // ---- 图例过滤 ----
-    document.querySelectorAll<HTMLElement>('.kg-legend-btn').forEach(btn => {
+    // 每条边同时受两个端点控制，多选时不能只看最后切换的类别。
+    root.querySelectorAll<HTMLButtonElement>('.kg-legend-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const type = btn.dataset.type!
-        const off = btn.classList.toggle('kg-off')
-        nodeAnchors.forEach(a => {
+        const off = !hiddenTypes.has(type)
+        if (off) hiddenTypes.add(type)
+        else hiddenTypes.delete(type)
+        btn.setAttribute('aria-pressed', String(!off))
+        const group = picker.querySelector<HTMLOptGroupElement>('[data-group="' + type + '"]')!
+        group.disabled = group.hidden = off
+        for (const a of nodeAnchors) {
           if (a.dataset.type === type) a.classList.toggle('kg-hidden', off)
-        })
-        edgeEls.forEach(e => {
-          const sType = nodeAnchors.find(x => x.dataset.node === e.dataset.s)?.dataset.type
-          const tType = nodeAnchors.find(x => x.dataset.node === e.dataset.t)?.dataset.type
-          if (off && (sType === type || tType === type)) e.classList.add('kg-hidden')
-          else e.classList.remove('kg-hidden')
-        })
+        }
+        for (const { line, source, target } of edges) {
+          line.classList.toggle('kg-hidden', hiddenTypes.has(source.dataset.type!) || hiddenTypes.has(target.dataset.type!))
+        }
+        if (selected && hiddenTypes.has(selected.dataset.type!)) closeDetail()
+        else { highlight(null); highlight(selected) }
       })
     })
 
+    function setExplore(on: boolean) {
+      stage!.classList.toggle('exploring', on)
+      explore.setAttribute('aria-pressed', String(on))
+      explore.textContent = on ? '结束浏览' : '自由浏览'
+      document.getElementById('kg-hint')!.textContent = on
+        ? '拖动平移，滚轮缩放。结束浏览后可滚动页面。'
+        : '点选节点查看详情，或开启自由浏览后拖动、滚轮缩放。'
+    }
+    explore.addEventListener('click', () => setExplore(!stage.classList.contains('exploring')))
     // ---- 缩放平移（CSS transform，合成器驱动） ----
-    const WORLD = 1160
+    const WORLD = Number(world.dataset.world)
     let scale = 1
     let tx = 0
     let ty = 0
+    let midX = 0, midY = 0
     let fitScale = 1
+    const sectors = document.getElementById('kg-sectors')!
 
     function apply() {
+      sectors.hidden = Math.abs(scale - fitScale) > 0.001 || Math.abs(tx + scale * WORLD / 2 - midX) > 3 || Math.abs(ty + scale * WORLD / 2 - midY) > 3
       world.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`
-      stage!.classList.toggle('kg-zoomed-in', scale > fitScale * 1.6)
+      stage!.classList.toggle('kg-zoomed-in', scale >= 0.95)
     }
     function fit() {
       const r = stage!.getBoundingClientRect()
       if (r.height === 0 || r.width === 0) return
-      fitScale = Math.min(r.width / WORLD, r.height / WORLD) * 0.96
+      midX = r.width / 2
+      midY = r.height / 2
+      fitScale = Math.min(r.width, r.height - 60) * 0.98 / WORLD
       scale = fitScale
       tx = (r.width - WORLD * scale) / 2
       ty = (r.height - WORLD * scale) / 2
@@ -631,6 +578,7 @@ const nodeById = new Map(nodes.map(n => [n.id, n]))
     let wheelPending = false
     let lastWheel: WheelEvent | null = null
     stage.addEventListener('wheel', (e) => {
+      if (!stage.classList.contains('exploring') || e.ctrlKey) return
       e.preventDefault()
       lastWheel = e as WheelEvent
       if (!wheelPending) {
@@ -650,7 +598,7 @@ const nodeById = new Map(nodes.map(n => [n.id, n]))
       const r = stage!.getBoundingClientRect()
       zoomAt(r.left + r.width / 2, r.top + r.height / 2, 1 / 1.3)
     })
-    document.getElementById('kg-zoom-reset')?.addEventListener('click', fit)
+    document.getElementById('kg-zoom-reset')?.addEventListener('click', () => { closeDetail(); setExplore(false); fit() })
 
     // 拖拽平移：4px 阈值判定，避免微动/误触被当成拖拽
     let pressing = false
@@ -663,6 +611,9 @@ const nodeById = new Map(nodes.map(n => [n.id, n]))
     const DRAG_THRESHOLD = 4
 
     stage.addEventListener('pointerdown', (e) => {
+      if ((e.target as Element).closest('[data-sector]')) return
+      if (!stage.classList.contains('exploring') || !e.isPrimary || e.button !== 0) return
+      hideTip()
       pressing = true
       dragStarted = false
       suppressClick = false
@@ -672,7 +623,8 @@ const nodeById = new Map(nodes.map(n => [n.id, n]))
       lastY = e.clientY
     })
     stage.addEventListener('pointermove', (e) => {
-      if (!pressing) return
+      if (!pressing || !e.isPrimary) return
+      if (e.buttons === 0) { endPan(); return }
       if (!dragStarted) {
         if (Math.hypot(e.clientX - downX, e.clientY - downY) < DRAG_THRESHOLD) return
         dragStarted = true
@@ -695,7 +647,7 @@ const nodeById = new Map(nodes.map(n => [n.id, n]))
         })
       }
     })
-    const endPan = () => {
+    function endPan() {
       pressing = false
       if (!dragStarted) return
       dragStarted = false
@@ -715,58 +667,40 @@ const nodeById = new Map(nodes.map(n => [n.id, n]))
       // click 事件在 pointerup 之后同步触发，延迟一帧解除抑制
       setTimeout(() => { suppressClick = false }, 0)
     }
+    stage.addEventListener('lostpointercapture', endPan)
     stage.addEventListener('pointerup', endPan)
     stage.addEventListener('pointercancel', endPan)
 
-    // 双击扇区聚焦：缩放到方向节点（由 click 流程的自算双击触发）
+    // 以该方向的论文区域为中心
     function zoomToSector(a: HTMLAnchorElement) {
       const nx = Number(a.style.left.replace('px', ''))
       const ny = Number(a.style.top.replace('px', ''))
-      const target = fitScale * 2.4
-      tx = stage!.clientWidth / 2 - nx * target
-      ty = stage!.clientHeight / 2 - ny * target
+      const target = fitScale * 2
+      tx = stage!.clientWidth / 2 - (WORLD / 2 + (nx - WORLD / 2) * 2.1) * target
+      ty = stage!.clientHeight / 2 - (WORLD / 2 + (ny - WORLD / 2) * 2.1) * target
       scale = target
       apply()
     }
-    let lastNavAt = 0
-    function openNodeLink(a: HTMLAnchorElement) {
-      const href = a.dataset.href
-      if (!href) return
-      lastNavAt = performance.now()
-      pinnedId = null
-      highlight(null)
-      detail.classList.add('hidden')
-      if (/^https?:/i.test(href)) {
-        window.open(href, '_blank', 'noopener')
-      } else {
-        window.location.href = href
+    const fullscreen = document.getElementById('kg-fullscreen')!
+    if (!document.fullscreenEnabled) fullscreen.hidden = true
+    fullscreen.addEventListener('click', async () => {
+      try {
+        if (document.fullscreenElement === root) await document.exitFullscreen()
+        else await root.requestFullscreen()
+      } catch {
+        document.getElementById('kg-hint')!.textContent = '当前浏览器无法全屏，仍可使用缩放按钮。'
       }
-    }
-
-    // ---- 全屏 ----
-    document.getElementById('kg-fullscreen')?.addEventListener('click', () => {
-      if (document.fullscreenElement) void document.exitFullscreen()
-      else void stage!.requestFullscreen()
-    })
-    // 自适应初始化：脚本可能先于样式表加载执行（此时 stage 高度为 0），
-    // 用 ResizeObserver 监听实际尺寸变化后再 fit；用户手动缩放/平移后不覆盖
-    let userAdjusted = false
-    function markAdjusted() { userAdjusted = true }
-    document.getElementById('kg-zoom-in')?.addEventListener('click', markAdjusted)
-    document.getElementById('kg-zoom-out')?.addEventListener('click', markAdjusted)
-    stage!.addEventListener('wheel', markAdjusted, { passive: false })
-    stage!.addEventListener('pointerdown', markAdjusted)
-    nodeAnchors.forEach(a => {
-      if (a.dataset.type === 'direction') a.addEventListener('dblclick', markAdjusted)
     })
     const ro = new ResizeObserver(() => {
-      const r = stage!.getBoundingClientRect()
-      if (r.height === 0 || r.width === 0) return // 面板隐藏（tab 未激活）时跳过
-      if (!userAdjusted) fit()
+      // 切换目录会暂时隐藏画布，原尺寸恢复时无需重置视野。
+      const r = stage.getBoundingClientRect()
+      if (r.width !== midX * 2 || r.height !== midY * 2) fit()
     })
     ro.observe(stage)
     document.addEventListener('fullscreenchange', () => {
-      userAdjusted = false
+      const active = document.fullscreenElement === root
+      fullscreen.setAttribute('aria-label', active ? '退出全屏' : '全屏')
+      fullscreen.setAttribute('aria-pressed', String(active))
       fit()
     })
   }

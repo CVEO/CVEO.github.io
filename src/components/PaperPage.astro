@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import Citation from './Citation.astro'
+import { citation, keyOf, type RecordEntry } from '../lib/catalog'
+import software from '../data/software.json'
+import resources from '../data/open-projects.json'
+interface Props { entry: RecordEntry, en?: boolean }
+const { entry, en = false } = Astro.props
+const { paper, info, links, related, url } = entry
+const p = paper.data
+const content = en ? info?.en : info?.zh
+const bib = citation(entry)
+const chart = info?.chart
+const tools = software.filter(t => t.relatedPapers?.includes(keyOf(paper.id)))
+const datasets = resources.filter(d => d.type === 'dataset' && d.relatedPaper === keyOf(paper.id))
+---
+<BaseLayout title={info?.name || p.title} description={content?.[1] || p.title} alternate={en ? url : '/en' + url}>
+  <article class="max-w-5xl mx-auto px-5 py-10 sm:py-16 break-words">
+    <a id="paper-return" class="text-brand-800 font-medium" href={en ? '/en/publications/' : '/research/#papers'}>← {en ? 'Publications' : '论文目录'}</a>
+    <p class="mt-8 text-sm font-medium text-teal-800">{p.journal} · {p.date}</p>
+    <h1 class="mt-3 text-2xl sm:text-4xl leading-tight font-bold text-brand-900">{p.title}</h1>
+    <p class="leading-7 mt-5 text-slate-700">{p.authors.map((a,i) => <span>{i ? ' · ' : ''}{a}{p.equalFirst?.includes(i) && <sup>†</sup>}{p.corresponding?.includes(i) && <sup>*</sup>}</span>)}</p>
+    <p class="text-sm text-slate-600 mt-2">{p.equalFirst?.length && (en ? '† Equal contribution　' : '† 共同第一作者　')}{p.corresponding?.length && (en ? '* Corresponding author' : '* 通讯作者')}</p>
+    <div class="actions">
+      {p.link && <a href={p.link}>{en ? 'Publisher' : '论文原文'} ↗</a>}
+      {p.codeDataLink && <a href={p.codeDataLink}>{en ? 'Code' : '源代码'} ↗</a>}
+      {datasets.map(d => <a href={d.url}>{d.name} {en ? 'dataset' : '数据集'} ↗</a>)}
+      {p.wechatArticle && <a href={p.wechatArticle}>{en ? 'Summary in Chinese' : '推文解读'} ↗</a>}
+    </div>
+    {info && content && <section class="bg-brand-50 rounded-2xl p-5 sm:p-8 mt-8">
+      <h2>{content[0]}</h2>
+      <p class="mt-3 leading-7">{content[1]}</p>
+      <ol class="grid sm:grid-cols-3 gap-3 my-6">
+        {(en ? info.steps : info.zhSteps).map((step,i) => <li class="bg-white p-4 rounded-lg text-brand-900 font-semibold"><span class="text-teal-700 text-sm mr-2">0{i+1}</span>{step}</li>)}
+      </ol>
+      <h3 class="font-semibold text-brand-900">{en ? 'Evidence from the paper' : '论文报告的结果'}</h3>
+      <p class="mt-2 leading-7">{content[2]}</p>
+      {chart && <figure class="mt-4 p-4 rounded-lg bg-white text-sm">
+        <figcaption class="font-semibold mb-3">{en ? chart.en : chart.zh}</figcaption>
+        {chart.labels.map((label, i) => <div class="grid grid-cols-[6rem_1fr_3rem] gap-2 items-center mt-2">
+          <span>{label}</span>
+          <div aria-hidden="true" class="bg-slate-100 rounded"><div class="h-3 rounded bg-teal-700" style={{ width: (Number(chart.values[i]) / chart.max * 100) + '%' }}></div></div>
+          <span class="tabular-nums text-right">{chart.values[i]}</span>
+        </div>)}
+      </figure>}
+    </section>}
+    {tools.length > 0 && <section class="mt-8">
+      <h2>{en?'Related software (Chinese)':'同方向软件'}</h2>
+      <div class="actions">{tools.map(t => <a href={'/software/'+t.slug+'/'}>{t.name}</a>)}</div>
+    </section>}
+    {links.length > 0 && <section class="mt-8">
+      <h2>{en?'Group authors (Chinese profiles)':'关联成员'}</h2>
+      <div class="actions">{links.map(m => <a href={'/people/'+keyOf(m.id)+'/'}>{m.data.name}</a>)}</div>
+    </section>}
+    {related.length > 0 && <section class="mt-8">
+      <h2>{en?'Funding projects (Chinese)':'相关资助项目'}</h2>
+      <div class="actions">{related.map(r => <a href={'/projects/'+r.id+'/'}>{r.title}</a>)}</div>
+    </section>}
+    <section class="mt-8">
+      <h2>{en ? 'Cite this work' : '引用本文'}</h2>
+      {!p.link && <p class="my-2 text-sm text-slate-600">{en?'No verified publisher link is available. Check citation details before submission.':'暂未收录可核实的原文链接，正式引用前请核对出版信息。'}</p>}
+      <Citation bib={bib} en={en}/>
+      <pre class="bg-slate-50 rounded-xl p-4 mt-3 whitespace-pre-wrap break-all text-sm">{bib}</pre>
+    </section>
+  </article>
+  <script>
+    const back = document.getElementById('paper-return') as HTMLAnchorElement
+    if (document.referrer && new URL(document.referrer).origin === location.origin && new URL(document.referrer).pathname === '/research/' && history.length>1) {
+      back.textContent = '← 返回科研成果'
+      back.addEventListener('click', e=>{
+        if(e.ctrlKey || e.metaKey || e.shiftKey) return
+        e.preventDefault()
+        history.back()
+      })
+    }
+  </script>
+</BaseLayout>
+<style>
+  h2 { @apply text-xl font-bold text-brand-900; }
+  .actions { @apply flex flex-wrap gap-x-5 gap-y-1 mt-3; }
+  .actions a { @apply text-brand-800 underline underline-offset-4 py-2; }
+</style>

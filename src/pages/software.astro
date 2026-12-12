@@ -15,14 +15,17 @@ const statusBadge = (status: string) => {
 ---
 <BaseLayout title="软件工具" description="武汉大学CVEO课题组自研软件工具：数字地球三维场景插件、倾斜摄影三维模型修复、无人机视频三维重建、立体卫星三维地表生成等，学术成果的工程化落地。">
   <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-    <div class="text-center mb-12">
+    <div class="text-center mb-4">
       <h1 class="text-3xl font-bold text-slate-900 mb-4">软件工具</h1>
       <p class="text-sm tracking-widest text-slate-500 uppercase mb-4">Software &amp; Tools</p>
       <p class="text-lg text-slate-600 max-w-3xl mx-auto">
-        课题组自研的软件工具——把论文中的算法和研究中打磨出的工具，做成工程中用得上的产品
+        从实景三维模型修复到智能体辅助空间分析，选择适合你的工具。
       </p>
     </div>
 
+    <nav aria-label="快速获取软件" class="flex flex-wrap justify-center gap-4 mb-5">
+      {tools.map(tool => <a class="text-brand-900 underline py-3" href={`/software/${tool.slug}/#get`}>{tool.name.split(' ')[0]}{tool.install ? '安装方式' : '使用申请'}</a>)}
+    </nav>
     <div class="flex flex-wrap justify-center gap-6">
       {tools.map(tool => {
         const heroImg = resolveImage(tool.images?.hero?.src)
@@ -86,6 +89,7 @@ const statusBadge = (status: string) => {
       })}
     </div>
 
+
     <!-- 底部 CTA -->
     <div class="mt-12 p-6 rounded-xl bg-gradient-to-br from-brand-50 to-white border border-brand-100 flex flex-col md:flex-row items-center justify-between gap-4">
       <div>
@@ -93,7 +97,7 @@ const statusBadge = (status: string) => {
         <p class="text-sm text-slate-600">工具定制开发、联合研发、成果转化，欢迎与我们联系</p>
       </div>
       <a
-        href="/collaboration"
+        href="/collaboration/#contact"
         class="inline-flex items-center justify-center px-6 py-3 rounded-lg bg-brand-900 text-white hover:bg-brand-800 transition-colors font-medium flex-shrink-0"
       >
         了解合作方式

@@ -8,7 +8,7 @@ export function validateProject(project: unknown): Project {
     throw new Error('项目标题必须为字符串');
   }
   
-  if (!p.period || typeof p.period !== 'string') {
+  if (p.period !== undefined && typeof p.period !== 'string') {
     throw new Error('项目周期必须为字符串');
   }
   
@@ -16,7 +16,7 @@ export function validateProject(project: unknown): Project {
     throw new Error('项目状态必须是"在研"或"已结题"');
   }
   
-  if (typeof p.source !== 'string') {
+  if (p.source !== undefined && typeof p.source !== 'string') {
     throw new Error('项目来源必须为字符串');
   }
   
@@ -55,7 +55,7 @@ export function filterProjectsBySource(projects: Project[], source: string): Pro
 }
 
 // 提取项目开始时间
-function extractStartTime(period: string): number {
+function extractStartTime(period?: string): number {
   if (!period) return 0;
   
   // 尝试匹配各种日期格式

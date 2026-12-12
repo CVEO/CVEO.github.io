@@ -22,11 +22,15 @@ function byGroup(g: string) {
       <h1 class="text-3xl font-bold text-slate-900 mb-4">团队成员</h1>
       <p class="text-sm tracking-widest text-slate-500 uppercase mb-4">People</p>
       <p class="text-lg text-slate-600 max-w-3xl mx-auto">
-        武汉大学CVEO课题组汇聚了来自计算机视觉与地球观测交叉领域的优秀研究人员
+        团队围绕遥感大模型与时空智能体，开展多模态遥感智能解译、三维遥感重建与数字孪生、全域遥感监测与时空智能研究。
       </p>
+      <a href="#alumni" class="inline-block text-brand-900 underline py-3">查看本科生与研究生毕业去向</a>
     </div>
 
-    <div class="mb-16">
+    <nav class="flex flex-wrap gap-2 mb-6" aria-label="团队分组">
+      {['指导老师','科研助理','博士生','硕士生','本科生','团队顾问','毕业去向'].map((n,i)=><a class="px-3 py-3 text-sm rounded-lg bg-brand-50 text-brand-900" href={'#'+['faculty','assistants','phd','master','undergrad','advisors','alumni'][i]}>{n}</a>)}
+    </nav>
+    <div id="faculty" class="mb-16 scroll-mt-20">
       <div class="flex items-center justify-between mb-8">
         <h2 class="text-2xl font-semibold text-slate-900">指导老师 <span class="text-sm text-slate-500 font-normal ml-1">Faculty</span></h2>
         <span class="text-sm text-slate-500">
@@ -41,7 +45,7 @@ function byGroup(g: string) {
 
     <div class="mb-16">
       <div class="flex items-center justify-between mb-8">
-        <h2 class="text-2xl font-semibold text-slate-900">科研助理 <span class="text-sm text-slate-500 font-normal ml-1">Research Assistants</span></h2>
+        <h2 class="text-2xl font-semibold text-slate-900" id="assistants">科研助理 <span class="text-sm text-slate-500 font-normal ml-1">Research Assistants</span></h2>
         <span class="text-sm text-slate-500">{byGroup('ResearchAssistant').length} 位</span>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -59,7 +63,7 @@ function byGroup(g: string) {
       
       <div class="mb-10">
         <div class="flex items-center justify-between mb-6">
-          <h3 class="text-xl font-semibold text-slate-900">博士研究生 <span class="text-sm text-slate-500 font-normal ml-1">PhD Students</span></h3>
+          <h3 class="text-xl font-semibold text-slate-900" id="phd">博士研究生 <span class="text-sm text-slate-500 font-normal ml-1">PhD Students</span></h3>
           <span class="text-sm text-slate-500">{byGroup('PhD').length} 位</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -69,7 +73,7 @@ function byGroup(g: string) {
       
       <div class="mb-10">
         <div class="flex items-center justify-between mb-6">
-          <h3 class="text-xl font-semibold text-slate-900">硕士研究生 <span class="text-sm text-slate-500 font-normal ml-1">Master's Students</span></h3>
+          <h3 class="text-xl font-semibold text-slate-900" id="master">硕士研究生 <span class="text-sm text-slate-500 font-normal ml-1">Master's Students</span></h3>
           <span class="text-sm text-slate-500">{byGroup('Master').length} 位</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -79,7 +83,7 @@ function byGroup(g: string) {
       
       <div>
         <div class="flex items-center justify-between mb-6">
-          <h3 class="text-xl font-semibold text-slate-900">本科生 <span class="text-sm text-slate-500 font-normal ml-1">Undergraduates</span></h3>
+          <h3 class="text-xl font-semibold text-slate-900" id="undergrad">本科生 <span class="text-sm text-slate-500 font-normal ml-1">Undergraduates</span></h3>
           <span class="text-sm text-slate-500">{byGroup('Undergrad').length} 位</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -90,7 +94,7 @@ function byGroup(g: string) {
 
     <div>
       <div class="flex items-center justify-between mb-8">
-        <h2 class="text-2xl font-semibold text-slate-900">团队顾问 <span class="text-sm text-slate-500 font-normal ml-1">Advisors</span></h2>
+        <h2 class="text-2xl font-semibold text-slate-900" id="advisors">团队顾问 <span class="text-sm text-slate-500 font-normal ml-1">Advisors</span></h2>
         <span class="text-sm text-slate-500">{byGroup('Advisor').length} 位</span>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -98,20 +102,22 @@ function byGroup(g: string) {
       </div>
     </div>
 
-    <!-- 研究生毕业去向 -->
-    <AlumniTable 
-      alumni={alumni} 
-      title="研究生毕业去向" 
-      type="graduate"
-    />
-    
-    <!-- 本科生毕业去向 -->
-    {undergradAlumni.length > 0 && (
-      <AlumniTable 
-        alumni={undergradAlumni} 
-        title="本科生毕业去向" 
-        type="undergrad"
+    <div id="alumni" class="scroll-mt-20">
+      <AlumniTable
+        alumni={alumni}
+        title="研究生毕业去向"
+        type="graduate"
       />
-    )}
+
+      <!-- 本科生毕业去向 -->
+      {undergradAlumni.length > 0 && (
+        <AlumniTable
+          alumni={undergradAlumni}
+          title="本科生毕业去向"
+          type="undergrad"
+        />
+      )}
+    </div>
   </section>
 </BaseLayout>
+<style>h2[id],h3[id]{scroll-margin-top:5rem}</style>

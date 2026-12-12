@@ -1,0 +1,30 @@
+---
+const { en=false, user='cgz' }= Astro.props
+---
+<span class="inline-flex items-center flex-wrap gap-2" data-contact>
+  <strong class="font-mono">{user}#whu.edu.cn</strong>
+  <button type="button" class="text-brand-900 underline py-3 text-sm">{en?'Copy email':'复制邮箱'}</button>
+  <span role="status" class="text-sm"></span>
+</span>
+<script>
+document.querySelectorAll<HTMLElement>('[data-contact]').forEach(group=>{
+  const btn=group.querySelector('button')!
+  const address=group.querySelector('strong')!
+  const status=group.querySelector('[role=status]')!
+  const en=document.documentElement.lang==='en'
+  btn.addEventListener('click',async()=>{
+    const value=address.textContent!.replace('#','@')
+    try {
+      await navigator.clipboard.writeText(value)
+      status.textContent=en?'Copied':'已复制'
+    } catch {
+      address.textContent=value
+      const range=document.createRange()
+      range.selectNodeContents(address)
+      getSelection()?.removeAllRanges()
+      getSelection()?.addRange(range)
+      status.textContent=en?'Copy the selected address':'请手动复制选中地址'
+    }
+  })
+})
+</script>

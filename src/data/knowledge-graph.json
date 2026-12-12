@@ -22,7 +22,7 @@
    "id": "dir-0",
    "type": "direction",
    "label": "多模态遥感智能解译",
-   "sub": "让计算机看懂卫星与无人机影像：地物分类、语义分割、变化检测与目标提取，覆盖从弱监…",
+   "sub": "研究多模态表征、自监督学习与跨域迁移，让模型在标注有限时也能完成地物分类、语义分割与变化检测。",
    "dirIndex": 0,
    "r": 13,
    "x": 0,
@@ -32,7 +32,7 @@
    "id": "dir-1",
    "type": "direction",
    "label": "三维遥感重建与数字孪生",
-   "sub": "从立体影像、卫星视频与点云重建真实三维世界：立体匹配、屋顶结构提取、立面纹理修复…",
+   "sub": "从立体影像与点云恢复地表几何，提取屋顶结构、修复立面纹理，探索智能体调用三维量测与分析工具的方法。",
    "dirIndex": 1,
    "r": 13,
    "x": 113,
@@ -42,7 +42,7 @@
    "id": "dir-2",
    "type": "direction",
    "label": "全域遥感监测与时空智能",
-   "sub": "长时序、大范围的地球动态观测：植被生产力估算、农林水草与环境监测、社会经济指标反…",
+   "sub": "结合时序遥感、地面观测和专业模型，估算植被生产力，研究森林与水生态变化，探索可复核的智能监测方法。",
    "dirIndex": 2,
    "r": 13,
    "x": -113,
@@ -54,10 +54,11 @@
    "label": "A change detection method of integrating remote sensing and GIS",
    "year": 2006,
    "source": "our",
+   "href": "/papers/2652ea00fd3e713c/",
    "dirIndex": 0,
    "r": 3.5,
-   "x": 54,
-   "y": -401
+   "x": 107,
+   "y": -400
   },
   {
    "id": "paper-our/a-deep-transfer-learning-framework-using-teacher-student-structure-for-land-cover-classification-of-",
@@ -65,11 +66,11 @@
    "label": "A Deep Transfer Learning Framework Using Teacher-Student Structure for Land Cover Classification of Remote-Sensing Imagery",
    "year": 2024,
    "source": "our",
-   "href": "https://doi.org/10.1109/lgrs.2023.3312591",
+   "href": "/papers/ba220de1c46878c5/",
    "dirIndex": 0,
    "r": 3.5,
-   "x": -10,
-   "y": -249
+   "x": -133,
+   "y": -216
   },
   {
    "id": "paper-our/a-fusion-algorithm-for-remote-sensing-images-based-on-nonsubsampled-pyramids-and-bidimensional-empirical-decomposition",
@@ -77,10 +78,11 @@
    "label": "A fusion algorithm for remote sensing images based on nonsubsampled pyramids and bidimensional empirical decomposition",
    "year": 2010,
    "source": "our",
+   "href": "/papers/264ed376a646bcee/",
    "dirIndex": 0,
    "r": 3.5,
-   "x": 126,
-   "y": -357
+   "x": 175,
+   "y": -350
   },
   {
    "id": "paper-our/a-linear-pushbroom-satellite-image-epipolar-resampling-method-for-digital-surface-model-generation",
@@ -88,11 +90,11 @@
    "label": "A linear pushbroom satellite image epipolar resampling method for digital surface model generation",
    "year": 2022,
    "source": "our",
-   "href": "https://doi.org/10.1016/j.isprsjprs.2022.05.010",
+   "href": "/papers/ed7ed3c1f9bc2e02/",
    "dirIndex": 1,
    "r": 3.5,
-   "x": 323,
-   "y": 139
+   "x": 361,
+   "y": 28
   },
   {
    "id": "paper-our/a-microwave-optical-multi-stage-synergistic-daily-30-m-soil-moisture-downscaling-framework",
@@ -100,7 +102,7 @@
    "label": "A Microwave-Optical Multi-Stage Synergistic Daily 30 m Soil Moisture Downscaling Framework",
    "year": 2025,
    "source": "our",
-   "href": "https://doi.org/10.3390/rs17223677",
+   "href": "/papers/cb04fddacab8548c/",
    "dirIndex": 2,
    "r": 3.5,
    "x": -225,
@@ -112,10 +114,11 @@
    "label": "A new filtering approach of LiDAR data based on topographic change detection",
    "year": 2013,
    "source": "our",
+   "href": "/papers/a766430800ba6316/",
    "dirIndex": 1,
    "r": 3.5,
-   "x": 352,
-   "y": 207
+   "x": 403,
+   "y": -51
   },
   {
    "id": "paper-our/a-strategy-of-change-detection-based-on-remotely-sensed-imagery-and-gis-data",
@@ -123,10 +126,11 @@
    "label": "A strategy of change detection based on remotely sensed imagery and GIS data",
    "year": 2006,
    "source": "our",
+   "href": "/papers/1e4ec11e88a3acb2/",
    "dirIndex": 0,
    "r": 3.5,
-   "x": -160,
-   "y": -381
+   "x": -113,
+   "y": -405
   },
   {
    "id": "paper-our/a-study-on-social-economic-statistic-data-spatial-distribution-in-land-sustainab",
@@ -134,6 +138,7 @@
    "label": "A study on social economic statistic data spatial distribution in land sustainable use assessment",
    "year": 2006,
    "source": "our",
+   "href": "/papers/7dbbbb6add15a438/",
    "dirIndex": 2,
    "r": 3.5,
    "x": -399,
@@ -145,11 +150,11 @@
    "label": "A Superpixel-Guided Unsupervised Fast Semantic Segmentation Method of Remote Sensing Images",
    "year": 2022,
    "source": "our",
-   "href": "https://doi.org/10.1109/lgrs.2022.3198065",
+   "href": "/papers/5007f32a2a5b5c7b/",
    "dirIndex": 0,
    "r": 3.5,
-   "x": 76,
-   "y": -256
+   "x": 159,
+   "y": -223
   },
   {
    "id": "paper-our/an-image-fusion-method-based-on-emd-decomposition",
@@ -157,10 +162,11 @@
    "label": "An image fusion method based on EMD decomposition",
    "year": 2009,
    "source": "our",
+   "href": "/papers/9daa3202643e6235/",
    "dirIndex": 0,
    "r": 3.5,
-   "x": -75,
-   "y": -380
+   "x": -27,
+   "y": -398
   },
   {
    "id": "paper-our/an-integrated-remote-sensing-and-gis-approach-in-the-detecting-changes-in-beijin",
@@ -168,10 +174,11 @@
    "label": "An integrated remote sensing and GIS approach in the detecting changes in Beijing",
    "year": 2005,
    "source": "our",
+   "href": "/papers/0779c43a1cabfe87/",
    "dirIndex": 0,
    "r": 3.5,
-   "x": -30,
-   "y": -430
+   "x": 25,
+   "y": -435
   },
   {
    "id": "paper-our/an-object-based-supervised-classification-framework-for-very-high-resolution-remote-sensing-images-u",
@@ -179,11 +186,11 @@
    "label": "An object-based supervised classification framework for very-high-resolution remote sensing images using convolutional neural networks",
    "year": 2018,
    "source": "our",
-   "href": "https://doi.org/10.1080/2150704x.2017.1422873",
+   "href": "/papers/1ea6159108742592/",
    "dirIndex": 0,
    "r": 3.5,
-   "x": 71,
-   "y": -328
+   "x": 3,
+   "y": -340
   },
   {
    "id": "paper-our/bfa-yolo-a-balanced-multiscale-object-detection-network-for-building-faade-elements-detection",
@@ -192,11 +199,11 @@
    "year": 2025,
    "featured": true,
    "source": "our",
-   "href": "https://doi.org/10.1016/j.aei.2025.103289",
+   "href": "/papers/85e2e92ef1ffb4bb/",
    "dirIndex": 1,
    "r": 7,
-   "x": 230,
-   "y": 121
+   "x": 242,
+   "y": 128
   },
   {
    "id": "paper-our/change-detection-based-on-faster-r-cnn-for-high-resolution-remote-sensing-images",
@@ -204,11 +211,11 @@
    "label": "Change detection based on Faster R-CNN for high-resolution remote sensing images",
    "year": 2018,
    "source": "our",
-   "href": "https://doi.org/10.1080/2150704x.2018.1492172",
+   "href": "/papers/27f370cea033eac3/",
    "dirIndex": 0,
    "r": 3.5,
-   "x": -108,
-   "y": -327
+   "x": -174,
+   "y": -301
   },
   {
    "id": "paper-our/convective-clouds-extraction-from-himawari-8-satellite-images-based-on-double-stream-fully-convoluti",
@@ -216,11 +223,11 @@
    "label": "Convective Clouds Extraction From Himawari-8 Satellite Images Based on Double-Stream Fully Convolutional Networks",
    "year": 2020,
    "source": "our",
-   "href": "https://doi.org/10.1109/lgrs.2019.2926402",
+   "href": "/papers/d8d0794a78f4fbcf/",
    "dirIndex": 0,
    "r": 3.5,
-   "x": -131,
-   "y": -274
+   "x": -188,
+   "y": -247
   },
   {
    "id": "paper-our/detecting-individual-plants-infected-with-pine-wilt-disease-using-drones-and-satellite-imagery-a-cas",
@@ -228,7 +235,7 @@
    "label": "Detecting Individual Plants Infected with Pine Wilt Disease Using Drones and Satellite Imagery: A Case Study in Xianning, China",
    "year": 2023,
    "source": "our",
-   "href": "https://doi.org/10.3390/rs15102671",
+   "href": "/papers/356265cf1ea42cc3/",
    "dirIndex": 2,
    "r": 3.5,
    "x": -155,
@@ -240,7 +247,7 @@
    "label": "Detection of vegetation coverage changes in the Yellow River Basin from 2003 to 2020",
    "year": 2022,
    "source": "our",
-   "href": "https://doi.org/10.1016/j.ecolind.2022.108818",
+   "href": "/papers/fc158f076a466914/",
    "dirIndex": 2,
    "r": 3.5,
    "x": -355,
@@ -252,11 +259,11 @@
    "label": "Distinguishable keypoint detection and matching for optical satellite images with deep convolutional neural networks",
    "year": 2022,
    "source": "our",
-   "href": "https://doi.org/10.1016/j.jag.2022.102795",
+   "href": "/papers/65d22e75887a0856/",
    "dirIndex": 1,
    "r": 3.5,
-   "x": 360,
-   "y": -46
+   "x": 222,
+   "y": 304
   },
   {
    "id": "paper-our/enhancing-terrestrial-net-primary-productivity-estimation-with-exp-casa-a-novel-light-use-efficiency",
@@ -265,11 +272,11 @@
    "year": 2025,
    "featured": true,
    "source": "our",
-   "href": "https://doi.org/10.1016/j.rse.2025.114790",
+   "href": "/papers/87967989d4e7a138/",
    "dirIndex": 2,
    "r": 7,
-   "x": -71,
-   "y": 199
+   "x": -67,
+   "y": 192
   },
   {
    "id": "paper-our/enlighten-gan-for-super-resolution-reconstruction-in-mid-resolution-remote-sensing-images",
@@ -277,11 +284,11 @@
    "label": "Enlighten-GAN for Super Resolution Reconstruction in Mid-Resolution Remote Sensing Images",
    "year": 2021,
    "source": "our",
-   "href": "https://doi.org/10.3390/rs13061104",
-   "dirIndex": 1,
+   "href": "/papers/016a2368469f76b9/",
+   "dirIndex": 0,
    "r": 3.5,
-   "x": 277,
-   "y": 251
+   "x": 120,
+   "y": -271
   },
   {
    "id": "paper-our/extraction-of-polymetallic-nodule-information-from-deep-tow-system's-optic-image",
@@ -289,10 +296,11 @@
    "label": "Extraction of polymetallic nodule information from deep-tow system's optic image",
    "year": 2002,
    "source": "our",
+   "href": "/papers/93ca8d9a12c8395c/",
    "dirIndex": 0,
    "r": 3.5,
-   "x": -249,
-   "y": -362
+   "x": -203,
+   "y": -394
   },
   {
    "id": "paper-our/facts",
@@ -301,10 +309,10 @@
    "year": 2026,
    "featured": true,
    "source": "our",
-   "href": "https://doi.org/10.1016/j.aei.2026.104385",
+   "href": "/papers/facts/",
    "dirIndex": 1,
    "r": 7,
-   "x": 208,
+   "x": 200,
    "y": -38
   },
   {
@@ -313,11 +321,11 @@
    "label": "Geospatial Object Detection on High Resolution Remote Sensing Imagery Based on Double Multi-Scale Feature Pyramid Network",
    "year": 2019,
    "source": "our",
-   "href": "https://doi.org/10.3390/rs11070755",
+   "href": "/papers/a8493d60969c0aa6/",
    "dirIndex": 0,
    "r": 3.5,
-   "x": 125,
-   "y": -283
+   "x": 67,
+   "y": -311
   },
   {
    "id": "paper-our/haze-removal-from-a-single-remote-sensing-image-based-on-a-fully-convolutional-neural-network",
@@ -325,11 +333,11 @@
    "label": "Haze removal from a single remote sensing image based on a fully convolutional neural network",
    "year": 2019,
    "source": "our",
-   "href": "https://doi.org/10.1117/1.jrs.13.036505",
+   "href": "/papers/755ae9e724cc65bf/",
    "dirIndex": 0,
    "r": 3.5,
-   "x": -37,
-   "y": -316
+   "x": -102,
+   "y": -309
   },
   {
    "id": "paper-our/hcewi",
@@ -337,11 +345,11 @@
    "label": "Evaluating Urban Housing Contradictions Through Multisource Data Fusion: a Case Study of Spatiotemporal Mismatch Analysis in Shenzhen with the HCEWI Model",
    "year": 2025,
    "source": "our",
-   "href": "https://www.sciopen.com/article/10.11947/j.JGGS.2025.0301",
+   "href": "/papers/hcewi/",
    "dirIndex": 2,
    "r": 3.5,
-   "x": -166,
-   "y": 206
+   "x": -167,
+   "y": 201
   },
   {
    "id": "paper-our/high-resolution-satellite-video-single-object-tracking-based-on-thicksiam-framework",
@@ -349,11 +357,11 @@
    "label": "High-resolution satellite video single object tracking based on thicksiam framework",
    "year": 2023,
    "source": "our",
-   "href": "https://doi.org/10.1080/15481603.2022.2163063",
+   "href": "/papers/656b8e5ccddb198f/",
    "dirIndex": 1,
    "r": 3.5,
-   "x": 200,
-   "y": 275
+   "x": 285,
+   "y": 199
   },
   {
    "id": "paper-our/invitation-a-framework-for-enhancing-uav-image-semantic-segmentation-accuracy-through-depth-informat",
@@ -361,11 +369,11 @@
    "label": "INVITATION: A Framework for Enhancing UAV Image Semantic Segmentation Accuracy Through Depth Information Fusion",
    "year": 2025,
    "source": "our",
-   "href": "https://doi.org/10.1109/lgrs.2025.3534994",
-   "dirIndex": 1,
+   "href": "/papers/a23620e6faf8276c/",
+   "dirIndex": 0,
    "r": 3.5,
-   "x": 283,
-   "y": 82
+   "x": -10,
+   "y": -244
   },
   {
    "id": "paper-our/lmfnet-lightweight-multimodal-fusion-network-for-high-resolution-remote-sensing-image-segmentation",
@@ -374,11 +382,11 @@
    "year": 2025,
    "featured": true,
    "source": "our",
-   "href": "https://doi.org/10.1016/j.patcog.2025.111579",
+   "href": "/papers/c6169ad8bb84b436/",
    "dirIndex": 0,
    "r": 7,
-   "x": -84,
-   "y": -217
+   "x": -83,
+   "y": -214
   },
   {
    "id": "paper-our/mssdf",
@@ -387,11 +395,11 @@
    "year": 2026,
    "featured": true,
    "source": "our",
-   "href": "https://doi.org/10.1016/j.inffus.2025.104006",
+   "href": "/papers/mssdf/",
    "dirIndex": 0,
    "r": 7,
-   "x": -136,
-   "y": -161
+   "x": -130,
+   "y": -154
   },
   {
    "id": "paper-our/multi-oriented-rotation-equivariant-network-for-object-detection-on-remote-sensing-images",
@@ -399,11 +407,11 @@
    "label": "Multi-Oriented Rotation-Equivariant Network for Object Detection on Remote Sensing Images",
    "year": 2022,
    "source": "our",
-   "href": "https://doi.org/10.1109/lgrs.2022.3167530",
+   "href": "/papers/03872eeac2004c92/",
    "dirIndex": 0,
    "r": 3.5,
-   "x": -66,
-   "y": -267
+   "x": 24,
+   "y": -280
   },
   {
    "id": "paper-our/nighttime-light-imagery-or-mobile-phone-footprints-which-better-reflects-urban-socio-economics-at-th",
@@ -411,7 +419,7 @@
    "label": "Nighttime light imagery or mobile phone footprints: Which better reflects urban socio-economics at the grid level? A case study in the Pearl River Delta, China",
    "year": 2025,
    "source": "our",
-   "href": "https://doi.org/10.1016/j.compenvurbsys.2024.102220",
+   "href": "/papers/987ca9cfe62d5d23/",
    "dirIndex": 2,
    "r": 3.5,
    "x": -290,
@@ -423,10 +431,11 @@
    "label": "Nonparametric method for extraction of region of interest based on information theory",
    "year": 2007,
    "source": "our",
+   "href": "/papers/23fa828ad794e508/",
    "dirIndex": 0,
    "r": 3.5,
-   "x": 245,
-   "y": -311
+   "x": -230,
+   "y": -335
   },
   {
    "id": "paper-our/object-based-classification-framework-of-remote-sensing-images-with-graph-convolutional-networks",
@@ -434,11 +443,11 @@
    "label": "Object-Based Classification Framework of Remote Sensing Images With Graph Convolutional Networks",
    "year": 2022,
    "source": "our",
-   "href": "https://doi.org/10.1109/lgrs.2021.3072627",
+   "href": "/papers/efe79334d8519897/",
    "dirIndex": 0,
    "r": 3.5,
-   "x": 165,
-   "y": -231
+   "x": -141,
+   "y": -268
   },
   {
    "id": "paper-our/object-based-land-cover-supervised-classification-for-very-high-resolution-uav-images-using-stacked-",
@@ -446,11 +455,11 @@
    "label": "Object-Based Land-Cover Supervised Classification for Very-High-Resolution UAV Images Using Stacked Denoising Autoencoders",
    "year": 2017,
    "source": "our",
-   "href": "https://doi.org/10.1109/jstars.2017.2672736",
-   "dirIndex": 1,
+   "href": "/papers/b82025d4589b70cb/",
+   "dirIndex": 0,
    "r": 3.5,
-   "x": 192,
-   "y": 347
+   "x": 229,
+   "y": -290
   },
   {
    "id": "paper-our/propagating-spatio-temporal-state-and-progressively-associating-trajectory-for-satellite-video-multi",
@@ -459,11 +468,11 @@
    "year": 2026,
    "featured": true,
    "source": "our",
-   "href": "https://doi.org/10.1016/j.eswa.2025.130507",
+   "href": "/papers/2321630de00b2b52/",
    "dirIndex": 1,
    "r": 7,
-   "x": 175,
-   "y": 144
+   "x": 177,
+   "y": 146
   },
   {
    "id": "paper-our/roofmapnet-utilizing-geometric-primitives-for-depicting-planar-building-roof-structure-from-high-res",
@@ -472,11 +481,11 @@
    "year": 2025,
    "featured": true,
    "source": "our",
-   "href": "https://doi.org/10.1016/j.jag.2025.104630",
+   "href": "/papers/a507f921190378c7/",
    "dirIndex": 1,
    "r": 7,
-   "x": 271,
-   "y": -13
+   "x": 288,
+   "y": -14
   },
   {
    "id": "paper-our/roofstructnet",
@@ -485,11 +494,11 @@
    "year": 2026,
    "featured": true,
    "source": "our",
-   "href": "https://www.sciencedirect.com/science/article/pii/S0957417426023006",
+   "href": "/papers/roofstructnet/",
    "dirIndex": 1,
    "r": 7,
-   "x": 235,
-   "y": 37
+   "x": 241,
+   "y": 38
   },
   {
    "id": "paper-our/sdfcnv2-an-improved-fcn-framework-for-remote-sensing-images-semantic-segmentation",
@@ -497,11 +506,11 @@
    "label": "SDFCNv2: An Improved FCN Framework for Remote Sensing Images Semantic Segmentation",
    "year": 2021,
    "source": "our",
-   "href": "https://doi.org/10.3390/rs13234902",
+   "href": "/papers/5c1441dd628e4be0/",
    "dirIndex": 0,
    "r": 3.5,
-   "x": 25,
-   "y": -291
+   "x": -35,
+   "y": -301
   },
   {
    "id": "paper-our/segment-change-model-scm-for-unsupervised-change-detection-in-vhr-remote-sensing-images-a-case-study",
@@ -509,11 +518,11 @@
    "label": "SEGMENT CHANGE MODEL (SCM) FOR UNSUPERVISED CHANGE DETECTION IN VHR REMOTE SENSING IMAGES: A CASE STUDY OF BUILDINGS",
    "year": 2024,
    "source": "our",
-   "href": "https://doi.org/10.1109/igarss53475.2024.10642429",
-   "dirIndex": 1,
+   "href": "/papers/737f65a5cea69811/",
+   "dirIndex": 0,
    "r": 3.5,
-   "x": 127,
-   "y": 278
+   "x": 74,
+   "y": -248
   },
   {
    "id": "paper-our/single-object-tracking-in-satellite-videos-deep-siamese-network-incorporating-an-interframe-differen",
@@ -521,11 +530,11 @@
    "label": "Single Object Tracking in Satellite Videos: Deep Siamese Network Incorporating an Interframe Difference Centroid Inertia Motion Model",
    "year": 2021,
    "source": "our",
-   "href": "https://doi.org/10.3390/rs13071298",
+   "href": "/papers/f6a1b71d1bba572a/",
    "dirIndex": 1,
    "r": 3.5,
-   "x": 378,
-   "y": 78
+   "x": 360,
+   "y": 155
   },
   {
    "id": "paper-our/smilies-a-soft-multi-label-guided-weakly-supervised-semantic-segmentation-framework-for-remote-sensi",
@@ -533,11 +542,11 @@
    "label": "Smilies: A Soft-Multi-Label-Guided Weakly Supervised Semantic Segmentation Framework for Remote Sensing Images",
    "year": 2023,
    "source": "our",
-   "href": "https://doi.org/10.1109/geoinformatics60313.2023.10248015",
+   "href": "/papers/3528cd2a95c7a345/",
    "dirIndex": 0,
    "r": 3.5,
-   "x": -140,
-   "y": -217
+   "x": -64,
+   "y": -259
   },
   {
    "id": "paper-our/spatial-assessment-of-the-change-of-mountain-range-farmland-use-based-on-rs-and-",
@@ -545,6 +554,7 @@
    "label": "Spatial assessment of the change of mountain range farmland use based on RS and GIS",
    "year": 2006,
    "source": "our",
+   "href": "/papers/b45b298a95f9e7e3/",
    "dirIndex": 2,
    "r": 3.5,
    "x": -263,
@@ -556,7 +566,7 @@
    "label": "Spatio-Temporal Fusion of Landsat and MODIS Data for Monitoring of High-Intensity Fire Traces in Karst Landscapes: A Case Study in China",
    "year": 2025,
    "source": "our",
-   "href": "https://doi.org/10.3390/rs17111852",
+   "href": "/papers/dc05a31f8775a2db/",
    "dirIndex": 2,
    "r": 3.5,
    "x": -266,
@@ -569,11 +579,11 @@
    "year": 2024,
    "featured": true,
    "source": "our",
-   "href": "https://doi.org/10.1109/tgrs.2023.3335997",
+   "href": "/papers/2e862d18f5581e9b/",
    "dirIndex": 1,
    "r": 7,
-   "x": 194,
-   "y": 206
+   "x": 208,
+   "y": 221
   },
   {
    "id": "paper-our/ssup3-supnet-innovating-stereo-matching-and-semantic-segmentation-with-a-single-branch-semantic-ster",
@@ -581,11 +591,11 @@
    "label": "S3NET: INNOVATING STEREO MATCHING AND SEMANTIC SEGMENTATION WITH A SINGLE-BRANCH SEMANTIC STEREO NETWORK IN SATELLITE EPIPOLAR IMAGERY",
    "year": 2024,
    "source": "our",
-   "href": "https://doi.org/10.1109/igarss53475.2024.10640492",
+   "href": "/papers/23c0b9b856babb02/",
    "dirIndex": 1,
    "r": 3.5,
-   "x": 260,
-   "y": 182
+   "x": 303,
+   "y": 84
   },
   {
    "id": "paper-our/stars",
@@ -594,11 +604,11 @@
    "year": 2026,
    "featured": true,
    "source": "our",
-   "href": "https://www.sciencedirect.com/science/article/pii/S1569843226002943",
+   "href": "/papers/stars/",
    "dirIndex": 0,
    "r": 7,
-   "x": 37,
-   "y": -221
+   "x": 36,
+   "y": -219
   },
   {
    "id": "paper-our/symmetrical-dense-shortcut-deep-fully-convolutional-networks-for-semantic-segmentation-of-very-high-",
@@ -606,11 +616,11 @@
    "label": "Symmetrical Dense-Shortcut Deep Fully Convolutional Networks for Semantic Segmentation of Very-High-Resolution Remote Sensing Images",
    "year": 2018,
    "source": "our",
-   "href": "https://doi.org/10.1109/jstars.2018.2810320",
+   "href": "/papers/777ddf865d9bfcf6/",
    "dirIndex": 0,
    "r": 3.5,
-   "x": 182,
-   "y": -302
+   "x": 118,
+   "y": -335
   },
   {
    "id": "paper-our/the-design-and-development-of-object-oriented-uav-image-change-detection-system",
@@ -618,11 +628,11 @@
    "label": "The design and development of object-oriented UAV image change detection system",
    "year": 2013,
    "source": "our",
-   "href": "https://doi.org/10.1007/978-3-642-45025-9_4",
-   "dirIndex": 1,
+   "href": "/papers/1efe63bad494e78c/",
+   "dirIndex": 0,
    "r": 3.5,
-   "x": 420,
-   "y": 0
+   "x": -149,
+   "y": -354
   },
   {
    "id": "paper-our/training-small-networks-for-scene-classification-of-remote-sensing-images-via-knowledge-distillation",
@@ -630,11 +640,11 @@
    "label": "Training Small Networks for Scene Classification of Remote Sensing Images via Knowledge Distillation",
    "year": 2018,
    "source": "our",
-   "href": "https://doi.org/10.3390/rs10050719",
+   "href": "/papers/d3bd950ba4e8f321/",
    "dirIndex": 0,
    "r": 3.5,
-   "x": 3,
-   "y": -362
+   "x": -70,
+   "y": -355
   },
   {
    "id": "paper-our/trigeonet",
@@ -643,11 +653,11 @@
    "year": 2026,
    "featured": true,
    "source": "our",
-   "href": "https://doi.org/10.1016/j.jag.2026.105232",
+   "href": "/papers/trigeonet/",
    "dirIndex": 1,
    "r": 7,
-   "x": 131,
-   "y": 212
+   "x": 136,
+   "y": 221
   },
   {
    "id": "paper-our/triples-mitigating-multi-task-learning-conflicts-for-semantic-change-detection-in-high-resolution-re",
@@ -656,11 +666,11 @@
    "year": 2025,
    "featured": true,
    "source": "our",
-   "href": "https://doi.org/10.1016/j.isprsjprs.2025.09.019",
+   "href": "/papers/782347f652a85f13/",
    "dirIndex": 0,
    "r": 7,
-   "x": 114,
-   "y": -212
+   "x": 112,
+   "y": -209
   },
   {
    "id": "paper-our/à-trous-wavelet-decomposition-applied-to-image-edge-detection",
@@ -668,10 +678,11 @@
    "label": "À Trous Wavelet Decomposition Applied to Image Edge Detection",
    "year": 2001,
    "source": "our",
+   "href": "/papers/36639d8e7dd1a5e3/",
    "dirIndex": 0,
    "r": 3.5,
-   "x": 116,
-   "y": -433
+   "x": 170,
+   "y": -417
   },
   {
    "id": "paper-our/à-trous小波分解在边缘检测中的应用",
@@ -679,10 +690,11 @@
    "label": "à trous小波分解在边缘检测中的应用",
    "year": 2001,
    "source": "our",
+   "href": "/papers/21ae95b291c6f2ea/",
    "dirIndex": 0,
    "r": 3.5,
-   "x": -123,
-   "y": -440
+   "x": -67,
+   "y": -453
   },
   {
    "id": "paper-our/一种基于面特征的遥感影像与gis数据配准方法",
@@ -690,10 +702,11 @@
    "label": "一种基于面特征的遥感影像与GIS数据配准方法",
    "year": 2006,
    "source": "our",
+   "href": "/papers/1634311b50994b73/",
    "dirIndex": 1,
    "r": 3.5,
-   "x": 419,
-   "y": 143
+   "x": 427,
+   "y": 88
   },
   {
    "id": "paper-our/一种新的特征提取方法",
@@ -701,10 +714,11 @@
    "label": "一种新的特征提取方法",
    "year": 2016,
    "source": "our",
+   "href": "/papers/3147271ce37b47f8/",
    "dirIndex": 0,
    "r": 3.5,
-   "x": -185,
-   "y": -320
+   "x": 51,
+   "y": -373
   },
   {
    "id": "paper-our/利用卫星遥感技术进行电力线路设计",
@@ -712,10 +726,11 @@
    "label": "利用卫星遥感技术进行电力线路设计",
    "year": 2005,
    "source": "our",
+   "href": "/papers/a53c6787a1a69c15/",
    "dirIndex": 1,
    "r": 3.5,
-   "x": 168,
-   "y": 421
+   "x": 218,
+   "y": 394
   },
   {
    "id": "paper-our/基于深度学习的遥感影像地物目标检测和轮廓提取一体化模型",
@@ -723,11 +738,11 @@
    "label": "基于深度学习的遥感影像地物目标检测和轮廓提取一体化模型",
    "year": 2019,
    "source": "our",
-   "href": "https://doi.org/10.14188/j.2095-6045.2019002",
+   "href": "/papers/6f4b88782226c31b/",
    "dirIndex": 0,
    "r": 3.5,
-   "x": -198,
-   "y": -260
+   "x": 172,
+   "y": -285
   },
   {
    "id": "paper-our/实景三维模型缺陷修复关键技术",
@@ -735,11 +750,11 @@
    "label": "实景三维模型缺陷修复关键技术",
    "year": 2024,
    "source": "our",
-   "href": "https://doi.org/10.12404/j.issn.1671-1815.2303601",
+   "href": "/papers/d72fdda723a949c2/",
    "dirIndex": 1,
    "r": 3.5,
-   "x": 328,
-   "y": 25
+   "x": 138,
+   "y": 303
   },
   {
    "id": "paper-our/山东省植被覆盖度长时序动态监测与分析",
@@ -747,7 +762,7 @@
    "label": "山东省植被覆盖度长时序动态监测与分析",
    "year": 2021,
    "source": "our",
-   "href": "https://doi.org/10.3969/j.issn.1000-2324.2021.04.011",
+   "href": "/papers/af8096c2df379062/",
    "dirIndex": 2,
    "r": 3.5,
    "x": -413,
@@ -759,10 +774,11 @@
    "label": "机载激光雷达技术在电力选线工程中的应用",
    "year": 2010,
    "source": "our",
+   "href": "/papers/f4bbef668d296f3a/",
    "dirIndex": 1,
    "r": 3.5,
-   "x": 280,
-   "y": 327
+   "x": 312,
+   "y": 283
   },
   {
    "id": "paper-our/松材线虫病遥感监测研究进展及方法述评",
@@ -770,7 +786,7 @@
    "label": "松材线虫病遥感监测研究进展及方法述评",
    "year": 2022,
    "source": "our",
-   "href": "https://doi.org/10.11975/j.issn.1002-6819.2022.18.020",
+   "href": "/papers/4b479919f4793d6b/",
    "dirIndex": 2,
    "r": 3.5,
    "x": -281,
@@ -782,10 +798,11 @@
    "label": "遥感图像处理系统GeoImager的总体设计及实现",
    "year": 2000,
    "source": "our",
+   "href": "/papers/d8d79f9dc7826391/",
    "dirIndex": 0,
    "r": 3.5,
-   "x": 259,
-   "y": -386
+   "x": -292,
+   "y": -362
   },
   {
    "id": "paper-our/遥感影像与gis分析相结合的变化检测方法",
@@ -793,10 +810,11 @@
    "label": "遥感影像与GIS分析相结合的变化检测方法",
    "year": 2006,
    "source": "our",
+   "href": "/papers/eae84d9646ba2e07/",
    "dirIndex": 0,
    "r": 3.5,
-   "x": 189,
-   "y": -377
+   "x": 238,
+   "y": -356
   },
   {
    "id": "paper-our/高精度数字栅格地图的制作方法",
@@ -804,10 +822,11 @@
    "label": "高精度数字栅格地图的制作方法",
    "year": 2005,
    "source": "our",
+   "href": "/papers/ebfceeed2e92ca49/",
    "dirIndex": 1,
    "r": 3.5,
-   "x": 368,
-   "y": 285
+   "x": 401,
+   "y": 236
   },
   {
    "id": "dataset-HR-Pairs",
@@ -830,14 +849,14 @@
    "y": 207
   },
   {
-   "id": "dataset-RoofMapNet 数据集",
+   "id": "dataset-RoofMapSet",
    "type": "dataset",
-   "label": "RoofMapNet 数据集",
+   "label": "RoofMapSet",
    "year": 2025,
    "href": "https://github.com/CVEO/RoofMapNet",
    "r": 6,
-   "x": 521,
-   "y": -67
+   "x": 522,
+   "y": -61
   },
   {
    "id": "repo-TriGeoNet",
@@ -866,8 +885,8 @@
    "year": 2026,
    "href": "https://github.com/CVEO/FACTS",
    "r": 5.5,
-   "x": 517,
-   "y": -91
+   "x": 516,
+   "y": -98
   },
   {
    "id": "repo-MSSDF",
@@ -926,8 +945,8 @@
    "year": 2024,
    "href": "https://github.com/CVEO/S3Net",
    "r": 5.5,
-   "x": 430,
-   "y": 301
+   "x": 504,
+   "y": 146
   },
   {
    "id": "repo-UCD-SCM",
@@ -936,8 +955,8 @@
    "year": 2023,
    "href": "https://github.com/StephenApX/UCD-SCM",
    "r": 5.5,
-   "x": 217,
-   "y": 478
+   "x": 150,
+   "y": -503
   },
   {
    "id": "repo-OBIC-GCN",
@@ -946,8 +965,8 @@
    "year": 2020,
    "href": "https://github.com/CVEO/OBIC-GCN",
    "r": 5.5,
-   "x": 305,
-   "y": -427
+   "x": -227,
+   "y": -474
   },
   {
    "id": "repo-Unsupervised-OBIC-Pytorch",
@@ -956,8 +975,8 @@
    "year": 2021,
    "href": "https://github.com/CVEO/Unsupervised-OBIC-Pytorch",
    "r": 5.5,
-   "x": 150,
-   "y": -503
+   "x": 305,
+   "y": -427
   },
   {
    "id": "repo-vectorizer-pro",
@@ -976,8 +995,8 @@
    "year": 2025,
    "href": "https://github.com/CVEO/INVITATION",
    "r": 5.5,
-   "x": 504,
-   "y": 146
+   "x": -20,
+   "y": -525
   },
   {
    "id": "repo-CDTStudio",
@@ -994,6 +1013,7 @@
    "type": "award",
    "label": "三维时空底座建设关键技术及赋能应用",
    "sub": "湖北省测绘科技进步奖 · 特等奖 · 2025",
+   "href": "/#awards",
    "r": 7,
    "x": 96,
    "y": -72
@@ -1001,8 +1021,9 @@
   {
    "id": "award-1",
    "type": "award",
-   "label": "高分辨率卫星遥感影像理解与智能监测关…",
+   "label": "高分辨率卫星遥感影像理解与智能监测关键技术及应用",
    "sub": "自然资源科学技术奖 · 科技进步二等奖 · 2023",
+   "href": "/#awards",
    "r": 7,
    "x": 15,
    "y": 119
@@ -1010,8 +1031,9 @@
   {
    "id": "award-2",
    "type": "award",
-   "label": "航空激光成像系统在输电线路优化设计中…",
+   "label": "航空激光成像系统在输电线路优化设计中应用研究",
    "sub": "安徽省科学技术奖 · 三等奖 · 2012",
+   "href": "/#awards",
    "r": 7,
    "x": -110,
    "y": -47
@@ -1019,8 +1041,9 @@
   {
    "id": "award-3",
    "type": "award",
-   "label": "全国大学生测绘学科创新创业智能大赛（…",
+   "label": "全国大学生测绘学科创新创业智能大赛（科技论文竞赛）",
    "sub": "特等奖 · 2026 · 优秀指导教师",
+   "href": "/#awards",
    "r": 7,
    "x": 161,
    "y": -68
@@ -1030,6 +1053,7 @@
    "type": "award",
    "label": "PRCV 超高速脉冲视觉挑战赛",
    "sub": "最佳新锐奖 · 2025",
+   "href": "/#awards",
    "r": 7,
    "x": -21,
    "y": 174
@@ -1037,8 +1061,9 @@
   {
    "id": "award-5",
    "type": "award",
-   "label": "第21届 SuperMap 杯高校 …",
+   "label": "第21届 SuperMap 杯高校 GIS 大赛",
    "sub": "全国三等奖 · 2023",
+   "href": "/#awards",
    "r": 7,
    "x": -140,
    "y": -105
@@ -1046,35 +1071,39 @@
   {
    "id": "award-6",
    "type": "award",
-   "label": "第十届「中国软件杯」大学生软件设计大…",
+   "label": "第十届「中国软件杯」大学生软件设计大赛",
    "sub": "全国总决赛一等奖 · 2021 · 最佳指导教师奖",
+   "href": "/#awards",
    "r": 7,
-   "x": 231,
-   "y": -36
+   "x": 239,
+   "y": -35
   },
   {
    "id": "award-7",
    "type": "award",
    "label": "首届欧比特杯行业应用大赛",
    "sub": "一等奖 · 2019 · 优秀指导教师",
+   "href": "/#awards",
    "r": 7,
-   "x": -85,
-   "y": 218
+   "x": -89,
+   "y": 225
   },
   {
    "id": "award-8",
    "type": "award",
-   "label": "AI in RTC 超分图像质量挑战…",
+   "label": "AI in RTC 超分图像质量挑战赛",
    "sub": "二等奖 · 2019 · 优秀指导老师",
+   "href": "/#awards",
    "r": 7,
-   "x": -147,
-   "y": -183
+   "x": -155,
+   "y": -186
   },
   {
    "id": "award-9",
    "type": "award",
    "label": "中国模式识别与计算机视觉技术挑战赛",
    "sub": "三等奖 · 2018",
+   "href": "/#awards",
    "r": 7,
    "x": 284,
    "y": 25
@@ -1083,38 +1112,38 @@
    "id": "proj-0",
    "type": "project",
    "label": "国家重点研发计划课题",
-   "sub": "科技部 · 2024年07月 - 2026年06月",
-   "href": "/research-projects",
+   "sub": "在研",
+   "href": "/research-projects/#national-research",
    "r": 6.5,
    "x": -163,
-   "y": 233
+   "y": 237
   },
   {
    "id": "proj-1",
    "type": "project",
    "label": "管道路由带风险目标识别和分类分级应用",
    "sub": "国家石油天然气管网集团有限公司科学技术研究总院分公司 · 2025年11月 - 2027年05月",
-   "href": "/research-projects",
+   "href": "/research-projects/#corridor",
    "r": 6.5,
-   "x": -120,
-   "y": -257
+   "x": -109,
+   "y": -253
   },
   {
    "id": "proj-2",
    "type": "project",
    "label": "倾斜摄影测量的边坡三维建模与监测方法",
    "sub": "中南勘察设计院集团有限公司 · 2025年05月 - 2027年05月",
-   "href": "/research-projects",
+   "href": "/research-projects/#slope",
    "r": 6.5,
-   "x": 321,
-   "y": 111
+   "x": 323,
+   "y": 114
   },
   {
    "id": "proj-3",
    "type": "project",
    "label": "星地耦合的长江保护区多模态水生态智能监测与评估关键技术研究",
    "sub": "湖北省科技厅 · 2026年06月 - 2028年05月",
-   "href": "/research-projects",
+   "href": "/research-projects/#river-ecology",
    "r": 6.5,
    "x": -257,
    "y": 223
@@ -1232,7 +1261,7 @@
    "rel": "包含论文"
   },
   {
-   "s": "dir-1",
+   "s": "dir-0",
    "t": "paper-our/enlighten-gan-for-super-resolution-reconstruction-in-mid-resolution-remote-sensing-images",
    "rel": "包含论文"
   },
@@ -1267,7 +1296,7 @@
    "rel": "包含论文"
   },
   {
-   "s": "dir-1",
+   "s": "dir-0",
    "t": "paper-our/invitation-a-framework-for-enhancing-uav-image-semantic-segmentation-accuracy-through-depth-informat",
    "rel": "包含论文"
   },
@@ -1302,7 +1331,7 @@
    "rel": "包含论文"
   },
   {
-   "s": "dir-1",
+   "s": "dir-0",
    "t": "paper-our/object-based-land-cover-supervised-classification-for-very-high-resolution-uav-images-using-stacked-",
    "rel": "包含论文"
   },
@@ -1327,7 +1356,7 @@
    "rel": "包含论文"
   },
   {
-   "s": "dir-1",
+   "s": "dir-0",
    "t": "paper-our/segment-change-model-scm-for-unsupervised-change-detection-in-vhr-remote-sensing-images-a-case-study",
    "rel": "包含论文"
   },
@@ -1372,7 +1401,7 @@
    "rel": "包含论文"
   },
   {
-   "s": "dir-1",
+   "s": "dir-0",
    "t": "paper-our/the-design-and-development-of-object-oriented-uav-image-change-detection-system",
    "rel": "包含论文"
   },
@@ -1468,7 +1497,7 @@
   },
   {
    "s": "paper-our/roofmapnet-utilizing-geometric-primitives-for-depicting-planar-building-roof-structure-from-high-res",
-   "t": "dataset-RoofMapNet 数据集",
+   "t": "dataset-RoofMapSet",
    "rel": "发布数据集"
   },
   {
